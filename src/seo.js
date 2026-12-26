@@ -11,7 +11,7 @@ exports.tools=[
 [['Do spaces count as characters?','Yes. The character count includes spaces and line breaks.'],['Is my text uploaded?','No. It stays in your browser.']]],
 ['qr-code-generator','qr','QR Code Generator','Create a free QR code for a link, text or WhatsApp number and download it as PNG.',
 ['Choose link or text, or choose WhatsApp number so customers can start a chat by scanning. You can add a ready-made message.','Traders can print the code on flyers, menus, stickers and shop signs. Scan it with a phone before printing many copies.'],
-[['Does the QR code expire?','The code holds your text directly, so it does not expire. A link inside it still needs to keep working.'],['How should I write my number?','Use 0803 123 4567 or +234 803 123 4567.']]],
+[['Does the QR code expire?','The code holds your text directly, so it does not expire. A link inside it still needs to keep working.'],['How should I write my number?','Start with + and your country code, such as +234 803 123 4567. Nigerian numbers can also be typed as 0803 123 4567.']]],
 ['image-compressor','image','Image Compressor and Resizer','Resize and compress photos for WhatsApp, Instagram or passport size in your browser.',
 ['Pick a photo, choose a size and set the quality. Smaller files use less data to send and upload.','Choose Fill to cover the whole frame, or Fit to keep the whole photo with a white border.'],
 [['Is my photo uploaded?','No. Resizing happens on your own device.'],['Will the passport size be accepted?','It produces a 35×45mm shape at 300dpi. Check the official rules for face position and background before you submit.']]],

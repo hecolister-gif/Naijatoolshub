@@ -36,7 +36,7 @@ function route(){
  $('drop').classList.add('hidden');$('topSearch').value='';
  all('.tool').forEach(function(s){s.classList.toggle('hidden',s.id!=='t-'+id)});
  $('guide').classList.toggle('hidden',!t||t[0]!==window.PAGE);
- if(!(window.PAGE&&!location.hash))document.title=(t?t[2]+' | ':id==='about'?'About | ':'')+'NaijaToolsHub'+(t||id==='about'?'':' | Free Tools For Nigerians');
+ if(!(window.PAGE&&!location.hash))document.title=(t?t[2]+' | ':id==='about'?'About | ':'')+'NaijaToolsHub'+(t||id==='about'?'':' | Free Online Tools');
  if(t){$('tIcon').textContent=t[1];$('tName').textContent=t[2];$('tDesc').textContent=t[3];window.scrollTo(0,0);$('tName').focus({preventScroll:true});if(id==='password'&&!$('pw').textContent)generate();if(id==='dollar'&&!liveTried)fetchRate()}
  else if(id==='tools'){$('heroSearch').value='';renderGrid('');$('tools').scrollIntoView()}
  else window.scrollTo(0,0);
@@ -94,13 +94,13 @@ qrcode.stringToBytes=function(s){return Array.from(new TextEncoder().encode(s))}
 function waNumber(v){var d=v.replace(/[\s\-().]/g,'');if(!/^\+?\d+$/.test(d))return null;if(d[0]==='+')d=d.slice(1);else if(d.slice(0,2)==='00')d=d.slice(2);else if(d[0]==='0'){if(d.length!==11)return null;d='234'+d.slice(1)}return d.length>=10&&d.length<=15?d:null}
 function makeQR(){var v=$('qrIn').value.trim(),o=$('qrOut'),m=$('qrMsg');o.classList.add('hidden');
  if(!v){m.textContent='Your QR code appears as you type.';return}
- if(qrMode==='wa'){var n=waNumber(v);if(!n){m.textContent='Enter a full number, e.g. 0803 123 4567 or +234 803 123 4567.';return}var t=$('waMsg').value.trim();v='https://wa.me/'+n+(t?'?text='+encodeURIComponent(t):'')}
+ if(qrMode==='wa'){var n=waNumber(v);if(!n){m.textContent='Enter a full number, e.g. 0803 123 4567. Outside Nigeria, start with + and your country code.';return}var t=$('waMsg').value.trim();v='https://wa.me/'+n+(t?'?text='+encodeURIComponent(t):'')}
  try{var q=qrcode(0,'M');q.addData(v);q.make();var c=$('qrCanvas'),x=c.getContext('2d'),k=q.getModuleCount(),s=Math.max(6,Math.floor(1024/(k+8)));c.width=c.height=(k+8)*s;x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.fillStyle='#111';
   for(var r=0;r<k;r++)for(var i=0;i<k;i++)if(q.isDark(r,i))x.fillRect((i+4)*s,(r+4)*s,s,s);
   o.classList.remove('hidden');m.textContent=qrMode==='wa'?'Opens: '+v+' (test it by scanning before you print)':'Ready. Scan to test before you print.'}
  catch(e){m.textContent='That text is too long for a QR code. Please shorten it.'}}
 $('qrIn').oninput=$('waMsg').oninput=makeQR;
-all('[data-qr]').forEach(function(b){b.onclick=function(){qrMode=b.dataset.qr;all('[data-qr]').forEach(function(x){x.classList.toggle('on',x===b)});var w=qrMode==='wa';$('waBox').classList.toggle('hidden',!w);$('qrLabel').textContent=w?'WhatsApp number':'Link or text';$('qrIn').placeholder=w?'0803 123 4567':'https://yourshop.com';$('qrIn').inputMode=w?'tel':'text';$('qrIn').value='';makeQR()}});
+all('[data-qr]').forEach(function(b){b.onclick=function(){qrMode=b.dataset.qr;all('[data-qr]').forEach(function(x){x.classList.toggle('on',x===b)});var w=qrMode==='wa';$('waBox').classList.toggle('hidden',!w);$('qrLabel').textContent=w?'WhatsApp number':'Link or text';$('qrIn').placeholder=w?'+234 803 123 4567':'https://yourshop.com';$('qrIn').inputMode=w?'tel':'text';$('qrIn').value='';makeQR()}});
 function save(href,name){var a=document.createElement('a');a.href=href;a.download=name;document.body.appendChild(a);a.click();a.remove()}
 $('qrDl').onclick=function(){save($('qrCanvas').toDataURL('image/png'),'naijatoolshub-qr.png');toast('Not saved? Press and hold the QR code')};
 /* long-press saving on in-app browsers */
