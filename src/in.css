@@ -1,0 +1,19 @@
+@tailwind base;@tailwind components;@tailwind utilities;
+@layer base{html{-webkit-text-size-adjust:100%}body{@apply bg-paper text-ink font-sans antialiased}
+ :focus-visible{outline:3px solid #00A651;outline-offset:2px}}
+@layer components{
+.panel{@apply bg-white rounded-3xl border border-black/5 shadow-card p-5 sm:p-7}
+.label{@apply block text-sm font-semibold mb-1.5}
+.field{@apply w-full min-w-0 rounded-xl border border-gray-300 bg-white px-4 py-3 text-base outline-none focus:border-naija focus:ring-4 focus:ring-naija/15}
+.btn{@apply inline-flex items-center justify-center gap-2 rounded-xl bg-naija-dark px-5 py-3 font-semibold text-white transition hover:bg-[#00632f] active:scale-[.98] disabled:opacity-40 disabled:pointer-events-none}
+.btn-soft{@apply inline-flex items-center justify-center rounded-xl bg-naija-soft px-4 py-2.5 text-sm font-semibold text-naija-dark transition hover:bg-[#d2efdf]}
+.chip{@apply rounded-full border border-gray-300 bg-white px-4 py-2 text-sm font-semibold transition hover:border-naija hover:text-naija-dark}
+.on{@apply !bg-ink !border-ink !text-white}
+.result{@apply rounded-2xl bg-naija-soft p-5}
+.big{@apply text-3xl sm:text-4xl font-extrabold tracking-tight break-words}
+.stat{@apply rounded-2xl bg-paper p-4 text-center}
+.stat b{@apply block text-2xl font-extrabold break-words}
+.stat span{@apply text-xs font-medium text-gray-600}
+.note{@apply mt-3 text-sm text-gray-600}
+.nav{@apply rounded-lg px-3 py-2 text-sm font-semibold text-gray-700 hover:bg-naija-soft hover:text-naija-dark whitespace-nowrap}
+}

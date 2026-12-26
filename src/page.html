@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en-NG">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>NaijaToolsHub | Free Tools For Nigerians</title>
+<meta name="description" content="Free online tools for Nigerians: Dollar to Naira converter, age, BMI and loan calculators, QR code generator, image compressor and more. No sign up.">
+<meta name="theme-color" content="#00A651">
+<meta property="og:title" content="NaijaToolsHub | Free Tools For Nigerians">
+<meta property="og:description" content="Convert, calculate, generate and download. All free. No sign up.">
+<link rel="canonical" href="__CANON__">
+<meta property="og:url" content="__CANON__">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛠️</text></svg>">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>/*CSS*/</style>
+</head>
+<body>
+<header class="sticky top-0 z-40 border-b border-black/5 bg-white/95 backdrop-blur">
+ <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
+  <a href="#/" class="flex items-center gap-2 text-base sm:text-lg font-extrabold tracking-tight"><span class="grid h-9 w-9 place-items-center rounded-xl bg-naija-soft">🛠️</span>Naija<span class="-ml-2 text-naija-dark">ToolsHub</span></a>
+  <nav class="order-3 flex w-full justify-between lg:order-2 lg:ml-4 lg:w-auto lg:justify-start" aria-label="Main">
+   <a class="nav" href="#/">Home</a><a class="nav" href="#/tools">All Tools</a><a class="nav" href="#/dollar">Converter</a><a class="nav" href="#/about">About</a>
+  </nav>
+  <div class="relative order-2 ml-auto w-32 sm:w-64 lg:order-3">
+   <input id="topSearch" type="search" placeholder="Search…" aria-label="Search tools" autocomplete="off" class="w-full rounded-full border border-gray-200 bg-paper px-4 py-2 text-base outline-none focus:border-naija focus:bg-white">
+   <div id="drop" class="absolute right-0 top-12 hidden w-72 overflow-hidden rounded-2xl border border-black/5 bg-white shadow-lift"></div>
+  </div>
+ </div>
+</header>
+
+<main class="mx-auto max-w-6xl px-4">
+ <div id="home">
+  <section id="hero" class="relative mt-5 overflow-hidden rounded-[2rem] border border-black/5 bg-white px-5 py-12 text-center shadow-card sm:py-20">
+   <div class="pointer-events-none absolute -left-24 -top-24 h-64 w-64 rounded-full bg-naija/10 blur-3xl"></div>
+   <div class="pointer-events-none absolute -bottom-24 -right-24 h-64 w-64 rounded-full bg-gold/20 blur-3xl"></div>
+   <div class="relative">
+    <p class="mx-auto inline-block rounded-full bg-gold-soft px-4 py-1.5 text-xs font-bold uppercase tracking-wider">🇳🇬 Made for Nigeria</p>
+    <h1 class="mx-auto mt-5 max-w-3xl text-4xl font-extrabold leading-[1.1] tracking-tight sm:text-6xl">100+ Free Tools For Nigerians <span class="text-naija-dark">- No Sign Up, No Wahala</span></h1>
+    <p class="mt-4 text-base text-gray-600 sm:text-xl">Convert, Calculate, Generate, Download - All Free</p>
+    <form id="heroForm" class="mx-auto mt-8 flex max-w-xl items-center gap-2 rounded-full border border-gray-200 bg-white p-1.5 pl-4 sm:pl-5 shadow-lift focus-within:border-naija">
+     <span aria-hidden="true">🔎</span>
+     <input id="heroSearch" type="search" placeholder="Search any tool..." aria-label="Search any tool" autocomplete="off" class="min-w-0 flex-1 bg-transparent py-2 text-base outline-none">
+     <button class="btn !rounded-full !px-4 !py-2.5">Search</button>
+    </form>
+    <div class="mt-5 flex flex-wrap justify-center gap-2"><a class="chip" href="#/dollar">💵 Dollar rate</a><a class="chip" href="#/qr">📱 QR code</a><a class="chip" href="#/image">🖼️ Compress image</a></div>
+   </div>
+  </section>
+  <section id="tools" class="scroll-mt-32 py-10">
+   <div class="mb-5 flex items-end justify-between gap-3"><h2 class="text-2xl font-extrabold tracking-tight sm:text-3xl">All Tools</h2><p id="count" class="text-sm text-gray-600"></p></div>
+   <div id="grid" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5"></div>
+   <p id="empty" class="panel hidden text-center">No tool matches that yet. Try "dollar", "image" or "loan".</p>
+  </section>
+  <section class="grid gap-4 pb-6 sm:grid-cols-3">
+   <div class="panel"><p class="text-2xl">⚡</p><h3 class="mt-2 font-bold">Fast on any phone</h3><p class="note !mt-1">Light pages that open quickly, even from a WhatsApp link.</p></div>
+   <div class="panel"><p class="text-2xl">🔒</p><h3 class="mt-2 font-bold">Private by design</h3><p class="note !mt-1">Your photos, text and passwords are processed on your own device.</p></div>
+   <div class="panel"><p class="text-2xl">🎁</p><h3 class="mt-2 font-bold">Free, no account</h3><p class="note !mt-1">No sign up, no email, no payment.</p></div>
+  </section>
+ </div>
+
+ <div id="toolView" class="mx-auto hidden max-w-3xl py-6">
+  <a href="#/" class="text-sm font-semibold text-naija-dark">← All tools</a>
+  <div class="mb-5 mt-4 flex items-center gap-4"><div id="tIcon" class="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-white text-3xl shadow-card"></div><div><h1 id="tName" tabindex="-1" class="text-2xl font-extrabold leading-tight tracking-tight outline-none sm:text-3xl"></h1><p id="tDesc" class="text-sm text-gray-600"></p></div></div>
+
+  <section id="t-dollar" class="tool panel hidden">
+   <div class="mb-4 flex gap-2"><button class="chip on" data-dir="usd">USD → Naira</button><button class="chip" data-dir="ngn">Naira → USD</button></div>
+   <label class="label" for="amt" id="amtLabel">Amount in Dollars ($)</label><input id="amt" class="field" inputmode="decimal" value="100">
+   <div id="quick" class="mt-3 flex flex-wrap gap-2"></div>
+   <div class="result mt-5" aria-live="polite"><p id="convFrom" class="text-sm font-medium text-gray-700"></p><p id="convOut" class="big mt-1 text-naija-dark"></p></div>
+   <label class="label mt-5" for="rate">Rate: ₦ per $1</label>
+   <div class="flex gap-2"><input id="rate" class="field" inputmode="decimal"><button id="refresh" class="btn-soft shrink-0">Get live rate</button></div>
+   <p id="rateInfo" class="note" role="status"></p>
+   <p class="note rounded-xl bg-gold-soft p-3 !text-ink">The live figure is a market reference rate. Banks, cards and street dealers often charge more, so type the rate you were quoted.</p>
+  </section>
+
+  <section id="t-age" class="tool panel hidden">
+   <label class="label" for="dob">Date of birth</label><input id="dob" type="date" class="field">
+   <div id="ageOut" class="mt-5" aria-live="polite"><p class="note">Pick your date of birth to see your exact age.</p></div>
+  </section>
+
+  <section id="t-words" class="tool panel hidden">
+   <label class="label" for="text">Your text</label><textarea id="text" rows="9" class="field" placeholder="Type or paste your essay, caption or blog post…"></textarea>
+   <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4" id="wordStats"></div>
+   <div class="mt-4 flex gap-2"><button id="copyText" class="btn-soft">Copy text</button><button id="clearText" class="btn-soft">Clear</button></div>
+  </section>
+
+  <section id="t-qr" class="tool panel hidden">
+   <div class="mb-4 flex flex-wrap gap-2"><button class="chip on" data-qr="link">Link / Text</button><button class="chip" data-qr="wa">WhatsApp number</button></div>
+   <label class="label" for="qrIn" id="qrLabel">Link or text</label><input id="qrIn" class="field" placeholder="https://yourshop.com">
+   <div id="waBox" class="hidden"><label class="label mt-3" for="waMsg">Pre-filled message (optional)</label><input id="waMsg" class="field" placeholder="Hello, I want to order…"></div>
+   <p id="qrMsg" class="note" role="status">Your QR code appears as you type.</p>
+   <div id="qrOut" class="mt-4 hidden text-center"><canvas id="qrCanvas" class="mx-auto w-64 max-w-full rounded-2xl border" aria-label="QR code"></canvas><button id="qrDl" class="btn mt-4">⬇ Download PNG</button></div>
+  </section>
+
+  <section id="t-image" class="tool panel hidden">
+   <label class="label" for="file">Choose a photo</label><input id="file" type="file" accept="image/*" class="field file:mr-3 file:rounded-lg file:border-0 file:bg-naija-soft file:px-3 file:py-2 file:font-semibold file:text-naija-dark">
+   <div class="mt-4 grid gap-4 sm:grid-cols-2">
+    <div><label class="label" for="preset">Size</label><select id="preset" class="field">
+     <option value="0x0">Keep original size</option><option value="640x640">WhatsApp profile (640×640)</option><option value="1080x1920">WhatsApp status (1080×1920)</option><option value="1080x1080">Instagram square (1080×1080)</option><option value="1080x1350">Instagram portrait (1080×1350)</option><option value="413x531">Passport 35×45mm (413×531)</option></select></div>
+    <div><label class="label" for="fit">Fitting</label><select id="fit" class="field"><option value="cover">Fill (crop the edges)</option><option value="contain">Fit whole photo (white border)</option></select></div>
+   </div>
+   <label class="label mt-4" for="quality">Quality: <span id="qVal">80</span>%</label><input id="quality" type="range" min="30" max="95" value="80" class="w-full accent-[#00A651]">
+   <p id="imgMsg" class="note" role="status">Your photo stays on your device. Nothing is uploaded.</p>
+   <div id="imgOut" class="mt-4 hidden text-center"><img id="preview" alt="Preview of resized photo" class="mx-auto max-h-96 rounded-2xl border"><p id="imgInfo" class="note"></p><a id="imgDl" class="btn mt-3">⬇ Download JPG</a></div>
+  </section>
+
+  <section id="t-tags" class="tool panel hidden">
+   <form id="tagForm"><label class="label" for="topic">Your video topic</label><div class="flex flex-col gap-2 sm:flex-row"><input id="topic" class="field" placeholder="e.g. Football" maxlength="60"><button class="btn shrink-0">Generate</button></div></form>
+   <p id="tagMsg" class="note" role="status"></p>
+   <div id="tagOut" class="hidden">
+    <div class="mt-4 flex items-center justify-between"><h2 class="font-bold">20 hashtags</h2><button id="copyTags" class="btn-soft">Copy all</button></div><div id="tags" class="mt-3 flex flex-wrap gap-2"></div>
+    <h2 class="mt-6 font-bold">5 video titles</h2><ul id="titles" class="mt-3 space-y-2"></ul>
+   </div>
+  </section>
+
+  <section id="t-loan" class="tool panel hidden">
+   <div class="grid gap-4 sm:grid-cols-2">
+    <div class="sm:col-span-2"><label class="label" for="loan">Loan amount (₦)</label><input id="loan" class="field" inputmode="decimal" value="500,000"></div>
+    <div><label class="label" for="int">Interest (%)</label><div class="flex gap-2"><input id="int" class="field" inputmode="decimal" value="5"><select id="per" class="field !w-36 shrink-0 !px-2" aria-label="Interest period"><option value="month">per month</option><option value="year">per year</option></select></div></div>
+    <div><label class="label" for="months">Months</label><input id="months" class="field" inputmode="numeric" value="12"></div>
+    <div class="sm:col-span-2"><label class="label" for="method">How the lender charges interest</label><select id="method" class="field"><option value="reducing">Reducing balance</option><option value="flat">Flat rate (on full amount)</option></select></div>
+   </div>
+   <div id="loanOut" class="mt-5" aria-live="polite"></div>
+  </section>
+
+  <section id="t-bmi" class="tool panel hidden">
+   <div class="grid gap-4 sm:grid-cols-2"><div><label class="label" for="height">Height (cm)</label><input id="height" class="field" inputmode="decimal" placeholder="170"></div><div><label class="label" for="weight">Weight (kg)</label><input id="weight" class="field" inputmode="decimal" placeholder="65"></div></div>
+   <div id="bmiOut" class="mt-5" aria-live="polite"></div>
+   <p class="note">For adults 20 and over. BMI is a screening guide, not a diagnosis. It does not apply in pregnancy and can mislead for very muscular people.</p>
+  </section>
+
+  <section id="t-password" class="tool panel hidden">
+   <div class="result"><p id="pw" class="min-h-[2rem] break-all text-center font-mono text-2xl font-bold"></p></div>
+   <label class="label mt-5" for="len">Length: <span id="lenVal">16</span></label><input id="len" type="range" min="8" max="20" value="16" class="w-full accent-[#00A651]">
+   <label class="mt-3 flex items-center gap-2 text-sm font-medium"><input id="sym" type="checkbox" checked class="h-5 w-5 accent-[#00A651]"> Include symbols</label>
+   <div class="mt-5 grid grid-cols-2 gap-3"><button id="gen" class="btn">Generate</button><button id="copyPw" class="btn-soft">Copy</button></div>
+   <p class="note">Created on your device and never saved or sent.</p>
+  </section>
+
+  <section id="t-business" class="tool panel hidden">
+   <div class="grid gap-4 sm:grid-cols-2">
+    <div><label class="label" for="cost">Cost price per item ($)</label><input id="cost" class="field" inputmode="decimal" placeholder="20"></div>
+    <div><label class="label" for="profit">Profit (%)</label><input id="profit" class="field" inputmode="decimal" value="30"></div>
+    <div><label class="label" for="brate">Your dollar buying rate (₦)</label><input id="brate" class="field" inputmode="decimal" value="1545"><button id="useLive" class="mt-1 text-sm font-semibold text-naija-dark underline">Use live reference rate</button></div>
+    <div><label class="label" for="extra">Shipping + duty per item (₦)</label><input id="extra" class="field" inputmode="decimal" value="0"></div>
+   </div>
+   <div id="bizOut" class="mt-5" aria-live="polite"></div>
+  </section>
+
+  <div id="guide" class="panel mt-4 hidden">__GUIDE__</div>
+  <button id="share" class="btn mt-4 w-full">Share this tool on WhatsApp</button>
+ </div>
+
+ <div id="about" class="panel mx-auto my-8 hidden max-w-3xl">
+  <h1 class="text-3xl font-extrabold tracking-tight">About NaijaToolsHub</h1>
+  <p class="mt-4 leading-relaxed text-gray-700">NaijaToolsHub is a Swiss Army Knife of free online tools for Nigerian students, creators, traders and business owners. No sign up, no wahala.</p>
+  <h2 class="mt-6 font-bold">Your privacy</h2>
+  <p class="mt-2 leading-relaxed text-gray-700">The tools run in your browser, so what you type or upload is not sent to us. The converter requests exchange rates from open.er-api.com, and fonts load from Google Fonts.</p>
+  <h2 class="mt-6 font-bold">Please note</h2>
+  <p class="mt-2 leading-relaxed text-gray-700">Results are estimates for guidance. Confirm exchange rates and loan terms with your bank or dealer before you pay.</p>
+  <p class="mt-4 text-sm"><a class="underline" href="https://www.exchangerate-api.com" rel="noopener" target="_blank">Rates By Exchange Rate API</a></p>
+ </div>
+</main>
+
+<footer class="mt-6 border-t border-black/5 bg-white">__LINKS__<div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 py-8 text-sm text-gray-600 sm:flex-row"><p class="font-bold text-ink">🛠️ NaijaToolsHub</p><p>Built for Nigerians 🇳🇬 · © <span id="year"></span></p></div></footer>
+<div id="toast" role="status" class="pointer-events-none fixed bottom-6 left-1/2 z-50 -translate-x-1/2 whitespace-nowrap rounded-full bg-ink px-5 py-3 text-sm font-semibold text-white opacity-0 transition"></div>
+<script>/*QR*/</script>
+<script>/*APP*/</script>
+</body></html>

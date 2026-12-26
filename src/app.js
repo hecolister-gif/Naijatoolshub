@@ -1,0 +1,174 @@
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)},all=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+var TOOLS=[
+['dollar','💵','Dollar to Naira Converter','Convert USD and Naira both ways.','usd exchange rate currency money'],
+['age','🎂','Age Calculator','Your exact age and birthday countdown.','birthday date of birth'],
+['words','✍️','Word Counter','Count words, characters and reading time.','essay character sentence blog'],
+['qr','📱','QR Code Generator','QR codes for links, text and WhatsApp.','barcode business'],
+['image','🖼️','Image Compressor / Resizer','Resize photos for WhatsApp, IG or passport.','picture photo instagram compress'],
+['tags','#️⃣','YouTube / TikTok Tag Generator','Hashtags and video title ideas.','hashtag social video'],
+['loan','💰','Loan / Interest Calculator','Monthly payment and total to repay.','borrow repayment'],
+['bmi','⚖️','BMI Calculator','Check your body mass index.','weight height health'],
+['password','🔐','Strong Password Generator','Secure passwords in one tap.','security random'],
+['business','🏦','Naira to Dollar Business Calculator','Selling price in Naira for importers.','profit seller import price']];
+var SLUG={dollar:'dollar-to-naira',age:'age-calculator',words:'word-counter',qr:'qr-code-generator',image:'image-compressor',tags:'hashtag-generator',loan:'loan-calculator',bmi:'bmi-calculator',password:'password-generator',business:'import-price-calculator'};
+var num=function(v){var s=String(v).replace(/[,\s₦$%]/g,'');return /^(\d+\.?\d*|\.\d+)$/.test(s)?parseFloat(s):NaN};
+var money=function(n,c){return (c||'₦')+n.toLocaleString('en-NG',{minimumFractionDigits:2,maximumFractionDigits:2})};
+var stat=function(v,l){return '<div class="stat"><b>'+v+'</b><span>'+l+'</span></div>'};
+var hint=function(t){return '<p class="note">'+t+'</p>'};
+var tt;function toast(m){var t=$('toast');t.textContent=m;t.style.opacity=1;clearTimeout(tt);tt=setTimeout(function(){t.style.opacity=0},1800)}
+function copy(text){
+ if(!text)return toast('Nothing to copy yet');
+ function old(){var a=document.createElement('textarea');a.value=text;a.style.position='fixed';a.style.opacity=0;document.body.appendChild(a);a.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();toast(ok?'Copied ✓':'Press and hold to copy')}
+ if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(text).then(function(){toast('Copied ✓')},old);else old();
+}
+
+/* grid, search, routing */
+function match(q){q=q.trim().toLowerCase();return TOOLS.filter(function(t){var h=(t[2]+' '+t[3]+' '+t[4]).toLowerCase();return q.split(/\s+/).every(function(w){return h.indexOf(w)>-1})})}
+function renderGrid(q){var m=match(q||'');$('grid').innerHTML=m.map(function(t){return '<a href="'+SLUG[t[0]]+'/" class="group flex items-start gap-4 rounded-3xl border border-black/5 bg-white p-5 shadow-card transition duration-200 hover:-translate-y-1 hover:border-naija/40 hover:shadow-lift xl:flex-col"><span class="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-naija-soft text-3xl transition group-hover:bg-gold-soft">'+t[1]+'</span><span class="flex flex-1 flex-col"><span class="font-bold leading-snug">'+t[2]+'</span><span class="mt-1 text-sm text-gray-600">'+t[3]+'</span><span class="mt-3 text-sm font-semibold text-naija-dark">Open tool →</span></span></a>'}).join('');
+ $('empty').classList.toggle('hidden',m.length>0);$('count').textContent=m.length+(q?' found':' live now')}
+var current='';
+function route(){
+ var id=location.hash?location.hash.replace(/^#\/?/,''):(window.PAGE||''),t=TOOLS.filter(function(x){return x[0]===id})[0];
+ current=t?id:'';
+ $('home').classList.toggle('hidden',!!t||id==='about');$('toolView').classList.toggle('hidden',!t);$('about').classList.toggle('hidden',id!=='about');
+ $('drop').classList.add('hidden');$('topSearch').value='';
+ all('.tool').forEach(function(s){s.classList.toggle('hidden',s.id!=='t-'+id)});
+ $('guide').classList.toggle('hidden',!t||t[0]!==window.PAGE);
+ if(!(window.PAGE&&!location.hash))document.title=(t?t[2]+' | ':id==='about'?'About | ':'')+'NaijaToolsHub'+(t||id==='about'?'':' | Free Tools For Nigerians');
+ if(t){$('tIcon').textContent=t[1];$('tName').textContent=t[2];$('tDesc').textContent=t[3];window.scrollTo(0,0);$('tName').focus({preventScroll:true});if(id==='password'&&!$('pw').textContent)generate();if(id==='dollar'&&!liveTried)fetchRate()}
+ else if(id==='tools'){$('heroSearch').value='';renderGrid('');$('tools').scrollIntoView()}
+ else window.scrollTo(0,0);
+}
+$('heroSearch').addEventListener('input',function(){renderGrid(this.value)});
+$('heroForm').addEventListener('submit',function(e){e.preventDefault();var q=$('heroSearch').value,m=match(q);if(q.trim()&&m.length===1)location.hash='#/'+m[0][0];else{$('heroSearch').blur();$('tools').scrollIntoView({behavior:'smooth'})}});
+$('topSearch').addEventListener('input',function(){var q=this.value,d=$('drop');d.classList.toggle('hidden',!q.trim());d.innerHTML=match(q).map(function(t){return '<a class="block px-4 py-3 text-sm font-semibold hover:bg-naija-soft" href="#/'+t[0]+'">'+t[1]+' '+t[2]+'</a>'}).join('')||'<p class="px-4 py-3 text-sm">No tool found</p>'});
+$('topSearch').addEventListener('keydown',function(e){var m=match(this.value);if(e.key==='Enter'&&this.value.trim()&&m[0])location.hash='#/'+m[0][0];if(e.key==='Escape')$('drop').classList.add('hidden')});
+document.addEventListener('click',function(e){if(!e.target.closest('#drop,#topSearch'))$('drop').classList.add('hidden')});
+$('share').onclick=function(){var t=$('tName').textContent;window.open('https://wa.me/?text='+encodeURIComponent('Try this free '+t+' on NaijaToolsHub: '+location.href),'_blank','noopener')};
+
+/* converter */
+var FALLBACK=1545,liveRate=null,liveTried=false,dir='usd',rateEdited=false;
+$('rate').value=FALLBACK;
+function convert(){var a=num($('amt').value),r=num($('rate').value),u=dir==='usd';
+ if(!(a>=0)||!(r>0)){$('convFrom').textContent='Enter a valid amount and rate';$('convOut').textContent='—';return}
+ $('convFrom').textContent=money(a,u?'$':'₦')+' =';$('convOut').textContent=u?money(a*r):money(a/r,'$')}
+function quick(){var v=dir==='usd'?[10,50,100,500,1000]:[5000,10000,50000,100000,500000];
+ $('quick').innerHTML=v.map(function(n){return '<button type="button" class="chip" data-v="'+n+'">'+(dir==='usd'?'$':'₦')+n.toLocaleString('en-NG')+'</button>'}).join('')}
+$('quick').onclick=function(e){var b=e.target.closest('[data-v]');if(b){$('amt').value=b.dataset.v;convert()}};
+all('[data-dir]').forEach(function(b){b.onclick=function(){dir=b.dataset.dir;all('[data-dir]').forEach(function(x){x.classList.toggle('on',x===b)});$('amtLabel').textContent=dir==='usd'?'Amount in Dollars ($)':'Amount in Naira (₦)';$('amt').value=dir==='usd'?100:100000;quick();convert()}});
+$('amt').oninput=convert;$('rate').oninput=function(){rateEdited=true;$('rateInfo').textContent='Using your own rate.';convert()};
+function fetchRate(force){
+ liveTried=true;if(force)rateEdited=false;$('rateInfo').textContent='Getting live rate…';
+ var c=window.AbortController?new AbortController():null,timer=setTimeout(function(){if(c)c.abort()},7000);
+ return fetch('https://open.er-api.com/v6/latest/USD',c?{signal:c.signal}:{}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){
+  var n=d&&d.rates&&d.rates.NGN;if(!(n>0))throw 0;liveRate=n;
+  if(!rateEdited){$('rate').value=n.toFixed(2);$('rateInfo').textContent='🟢 Live reference rate, updated '+new Date(d.time_last_update_unix*1000).toLocaleDateString('en-NG',{day:'numeric',month:'short',year:'numeric'})}
+ }).catch(function(){if(!rateEdited){$('rate').value=liveRate?liveRate.toFixed(2):FALLBACK;$('rateInfo').textContent='🟠 Live rate unavailable. Using '+(liveRate?'the last rate loaded.':'the backup rate of ₦1,545, which may be out of date.')}}).then(function(){clearTimeout(timer);convert()});
+}
+$('refresh').onclick=function(){fetchRate(true)};
+quick();convert();
+
+/* age */
+function today(){var n=new Date();return new Date(Date.UTC(n.getFullYear(),n.getMonth(),n.getDate()))}
+function addMonths(d,m){var y=d.getUTCFullYear(),mo=d.getUTCMonth()+m,last=new Date(Date.UTC(y,mo+1,0)).getUTCDate();return new Date(Date.UTC(y,mo,Math.min(d.getUTCDate(),last)))}
+$('dob').max=today().toISOString().slice(0,10);$('dob').min='1900-01-01';
+$('dob').oninput=function(){var v=this.value,o=$('ageOut');if(!v){o.innerHTML=hint('Pick your date of birth to see your exact age.');return}
+ var b=new Date(v+'T00:00:00Z'),n=today();if(b>n||b.getUTCFullYear()<1900){o.innerHTML=hint('Enter a date between 1900 and today.');return}
+ var m=(n.getUTCFullYear()-b.getUTCFullYear())*12+n.getUTCMonth()-b.getUTCMonth();if(addMonths(b,m)>n)m--;
+ var days=Math.round((n-addMonths(b,m))/864e5),y=Math.floor(m/12);
+ var k=n.getUTCFullYear()-b.getUTCFullYear(),nx=addMonths(b,k*12);if(nx<n){k++;nx=addMonths(b,k*12)}
+ var left=Math.round((nx-n)/864e5);
+ o.innerHTML='<div class="grid grid-cols-3 gap-3">'+stat(y,'Years')+stat(m%12,'Months')+stat(days,'Days')+'</div><div class="result mt-3 text-center">'+(left===0?'<p class="big">🎉 Happy Birthday!</p>':'<p class="text-sm font-medium">Next birthday (you turn '+k+')</p><p class="big text-naija-dark">'+left+(left===1?' day':' days')+'</p><p class="text-sm">'+nx.toLocaleDateString('en-NG',{timeZone:'UTC',weekday:'long',day:'numeric',month:'long',year:'numeric'})+'</p>')+'</div>'+hint('You have lived '+Math.round((n-b)/864e5).toLocaleString('en-NG')+' days.')};
+
+/* words */
+function count(){var s=$('text').value,w=(s.match(/[\p{L}\p{N}]+(?:['’\-.,][\p{L}\p{N}]+)*/gu)||[]).length,
+ sn=s.split(/[.!?…]+(?=\s|$)|\n+/).filter(function(x){return /[\p{L}\p{N}]/u.test(x)}).length,sec=Math.ceil(w/200*60);
+ $('wordStats').innerHTML=stat(w,'Words')+stat(Array.from(s).length,'Characters')+stat(sn,'Sentences')+stat(sec<60?sec+' sec':Math.ceil(sec/60)+' min','Reading time')}
+$('text').oninput=count;$('clearText').onclick=function(){$('text').value='';count()};$('copyText').onclick=function(){copy($('text').value)};count();
+
+/* qr */
+var qrMode='link';
+qrcode.stringToBytes=function(s){return Array.from(new TextEncoder().encode(s))};
+function waNumber(v){var d=v.replace(/[\s\-().]/g,'');if(!/^\+?\d+$/.test(d))return null;if(d[0]==='+')d=d.slice(1);else if(d.slice(0,2)==='00')d=d.slice(2);else if(d[0]==='0'){if(d.length!==11)return null;d='234'+d.slice(1)}return d.length>=10&&d.length<=15?d:null}
+function makeQR(){var v=$('qrIn').value.trim(),o=$('qrOut'),m=$('qrMsg');o.classList.add('hidden');
+ if(!v){m.textContent='Your QR code appears as you type.';return}
+ if(qrMode==='wa'){var n=waNumber(v);if(!n){m.textContent='Enter a full number, e.g. 0803 123 4567 or +234 803 123 4567.';return}var t=$('waMsg').value.trim();v='https://wa.me/'+n+(t?'?text='+encodeURIComponent(t):'')}
+ try{var q=qrcode(0,'M');q.addData(v);q.make();var c=$('qrCanvas'),x=c.getContext('2d'),k=q.getModuleCount(),s=Math.max(6,Math.floor(1024/(k+8)));c.width=c.height=(k+8)*s;x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.fillStyle='#111';
+  for(var r=0;r<k;r++)for(var i=0;i<k;i++)if(q.isDark(r,i))x.fillRect((i+4)*s,(r+4)*s,s,s);
+  o.classList.remove('hidden');m.textContent=qrMode==='wa'?'Opens: '+v+' (test it by scanning before you print)':'Ready. Scan to test before you print.'}
+ catch(e){m.textContent='That text is too long for a QR code. Please shorten it.'}}
+$('qrIn').oninput=$('waMsg').oninput=makeQR;
+all('[data-qr]').forEach(function(b){b.onclick=function(){qrMode=b.dataset.qr;all('[data-qr]').forEach(function(x){x.classList.toggle('on',x===b)});var w=qrMode==='wa';$('waBox').classList.toggle('hidden',!w);$('qrLabel').textContent=w?'WhatsApp number':'Link or text';$('qrIn').placeholder=w?'0803 123 4567':'https://yourshop.com';$('qrIn').inputMode=w?'tel':'text';$('qrIn').value='';makeQR()}});
+function save(href,name){var a=document.createElement('a');a.href=href;a.download=name;document.body.appendChild(a);a.click();a.remove()}
+$('qrDl').onclick=function(){save($('qrCanvas').toDataURL('image/png'),'naijatoolshub-qr.png');toast('Not saved? Press and hold the QR code')};
+/* long-press saving on in-app browsers */
+$('qrCanvas').addEventListener('contextmenu',function(){var i=new Image();i.src=this.toDataURL();i.className=this.className;i.alt='QR code';var c=this;c.classList.add('hidden');c.parentNode.insertBefore(i,c);$('qrIn').addEventListener('input',function(){i.remove();c.classList.remove('hidden')},{once:true})});
+
+/* image */
+var src=null,job=0,url=null,fname='photo';
+var kb=function(b){return b<1048576?Math.max(1,Math.round(b/1024))+' KB':(b/1048576).toFixed(2)+' MB'};
+function render(){if(!src)return;var id=++job,p=$('preset').value.split('x').map(Number),w=p[0],h=p[1],iw=src.img.naturalWidth,ih=src.img.naturalHeight;
+ $('imgOut').classList.add('hidden');
+ if(!w){var k=Math.min(1,4096/Math.max(iw,ih));w=Math.round(iw*k);h=Math.round(ih*k)}
+ var c=document.createElement('canvas'),x=c.getContext('2d');c.width=w;c.height=h;x.fillStyle='#fff';x.fillRect(0,0,w,h);x.imageSmoothingQuality='high';
+ var s=Math[$('fit').value==='cover'?'max':'min'](w/iw,h/ih);x.drawImage(src.img,(w-iw*s)/2,(h-ih*s)/2,iw*s,ih*s);
+ c.toBlob(function(b){if(id!==job)return;if(!b){$('imgMsg').textContent='Your phone could not process this photo. Try a smaller size.';return}
+  if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(b);$('preview').src=url;$('imgDl').href=url;$('imgDl').download=fname+'-'+w+'x'+h+'.jpg';
+  $('imgInfo').textContent=w+'×'+h+' px · '+kb(src.size)+' → '+kb(b.size)+(b.size>=src.size?' (not smaller: lower the quality)':' ('+Math.round((1-b.size/src.size)*100)+'% smaller)');
+  $('imgOut').classList.remove('hidden');$('imgMsg').textContent='Done. Your photo never left your device.'},'image/jpeg',$('quality').value/100)}
+$('file').onchange=function(){var f=this.files[0];if(!f)return;src=null;job++;$('imgOut').classList.add('hidden');var u=URL.createObjectURL(f),i=new Image();
+ i.onload=function(){src={img:i,size:f.size};fname=f.name.replace(/\.[^.]+$/,'')||'photo';render();URL.revokeObjectURL(u)};
+ i.onerror=function(){URL.revokeObjectURL(u);$('imgMsg').textContent='This file could not be opened. Choose a JPG or PNG photo.'};i.src=u};
+$('preset').onchange=$('fit').onchange=render;$('quality').oninput=function(){$('qVal').textContent=this.value;render()};
+
+/* tags */
+var allTags='';
+$('tagForm').onsubmit=function(e){e.preventDefault();var raw=$('topic').value.trim().replace(/\s+/g,' '),words=raw.match(/[\p{L}\p{M}\p{N}]+/gu);
+ if(!words){$('tagMsg').textContent='Type a topic first, e.g. Football.';$('tagOut').classList.add('hidden');return}
+ var T=words.map(function(w){return w[0].toUpperCase()+w.slice(1)}).join(''),name=words.join(' ');
+ var list=[T,T+'Nigeria',T+'Naija','Naija'+T,T+'TikTok',T+'Shorts',T+'Video',T+'Tips',T+'Lovers',T+'Daily',T+'2027',T+'Challenge','Nigeria','Naija','NaijaTikTok','FYP','ForYou','Shorts','YouTubeShorts','Trending','Viral','Explore','ContentCreator','Lagos'];
+ var seen={},tags=list.filter(function(t){var k=t.toLowerCase();if(seen[k])return false;return seen[k]=true}).slice(0,20).map(function(t){return '#'+t});
+ allTags=tags.join(' ');$('tags').innerHTML=tags.map(function(t){return '<span class="rounded-full bg-naija-soft px-3 py-1.5 text-sm font-semibold text-naija-dark">'+t+'</span>'}).join('');
+ var year=new Date().getFullYear()+(new Date().getMonth()===11?1:0);
+ var titles=[name+': What Nobody Is Telling You 🇳🇬','Top 5 '+name+' Moments You Need To See',name+' In Nigeria: The Real Gist','Beginner\'s Guide To '+name+' ('+year+')','I Tried '+name+' For 7 Days. See What Happened!'];
+ $('titles').innerHTML='';titles.forEach(function(t){var li=document.createElement('li');li.className='flex items-center justify-between gap-3 rounded-xl bg-paper p-3 text-sm font-medium';var s=document.createElement('span');s.textContent=t;var b=document.createElement('button');b.type='button';b.className='btn-soft shrink-0';b.textContent='Copy';b.onclick=function(){copy(t)};li.appendChild(s);li.appendChild(b);$('titles').appendChild(li)});
+ $('tagMsg').textContent='Ready-made ideas, not live trend data. Edit them to match your video.';$('tagOut').classList.remove('hidden')};
+$('copyTags').onclick=function(){copy(allTags)};
+
+/* loan */
+function loan(){var P=num($('loan').value),i=num($('int').value),n=num($('months').value),o=$('loanOut');
+ if(!(P>0&&P<=1e12&&i>=0&&i<=100&&n>=1&&n<=360&&n%1===0)){o.innerHTML=hint('Enter an amount, interest from 0 to 100% and whole months from 1 to 360.');return}
+ var r=i/100/($('per').value==='year'?12:1),flat=$('method').value==='flat';
+ var M=flat?P/n+P*r:r?P*r/(1-Math.pow(1+r,-n)):P/n,total=M*n,rows='',bal=P;
+ for(var k=1;k<=n;k++){var it=flat?P*r:bal*r,pr=M-it;bal=Math.max(0,bal-pr);rows+='<tr class="border-t"><td class="py-2 text-left">'+k+'</td><td>'+money(pr,'')+'</td><td>'+money(it,'')+'</td><td>'+money(bal,'')+'</td></tr>'}
+ var open=o.querySelector('details')&&o.querySelector('details').open;
+ o.innerHTML='<div class="result"><p class="text-sm font-medium">Monthly payment</p><p class="big text-naija-dark">'+money(M)+'</p></div><div class="mt-3 grid gap-3 sm:grid-cols-3">'+stat(money(P),'You borrow')+stat(money(total-P),'Total interest')+stat(money(total),'Total to pay')+'</div><details class="mt-4"'+(open?' open':'')+'><summary class="cursor-pointer font-semibold">Month-by-month breakdown (₦)</summary><div class="mt-2 max-h-80 overflow-auto"><table class="w-full whitespace-nowrap text-right text-xs sm:text-sm"><thead><tr><th class="text-left">Month</th><th>Principal</th><th>Interest</th><th>Balance</th></tr></thead><tbody>'+rows+'</tbody></table></div></details>'+hint('Excludes lender fees and insurance.')}
+['loan','int','months','per','method'].forEach(function(id){$(id).addEventListener('input',loan)});loan();
+
+/* bmi */
+function bmi(){var h=num($('height').value),w=num($('weight').value),o=$('bmiOut');
+ if(!(h>=80&&h<=250&&w>=20&&w<=350)){o.innerHTML=hint($('height').value&&$('weight').value?'Check your values: height in cm (80–250), weight in kg (20–350).':'Enter your height and weight.');return}
+ var b=Math.round(w/Math.pow(h/100,2)*10)/10,c=b<18.5?['Underweight','#1d4ed8']:b<25?['Normal','#007A3B']:b<30?['Overweight','#92600a']:['Obese','#b91c1c'];
+ o.innerHTML='<div class="result text-center"><p class="text-sm font-medium">Your BMI</p><p class="big">'+b.toFixed(1)+'</p><p class="text-xl font-bold" style="color:'+c[1]+'">'+c[0]+'</p></div>'+hint('Under 18.5 Underweight · 18.5–24.9 Normal · 25–29.9 Overweight · 30+ Obese')}
+$('height').oninput=$('weight').oninput=bmi;bmi();
+
+/* password */
+function rand(n){var a=new Uint32Array(1),lim=4294967296-(4294967296%n);do{crypto.getRandomValues(a)}while(a[0]>=lim);return a[0]%n}
+function generate(){var sets=['abcdefghijkmnopqrstuvwxyz','ABCDEFGHJKLMNPQRSTUVWXYZ','23456789'];if($('sym').checked)sets.push('!@#$%&*?-_=+');
+ var L=+$('len').value,pool=sets.join(''),p=sets.map(function(s){return s[rand(s.length)]});while(p.length<L)p.push(pool[rand(pool.length)]);
+ for(var i=p.length-1;i>0;i--){var j=rand(i+1),t=p[i];p[i]=p[j];p[j]=t}$('pw').textContent=p.join('')}
+$('gen').onclick=generate;$('len').oninput=function(){$('lenVal').textContent=this.value;generate()};$('sym').onchange=generate;$('copyPw').onclick=function(){copy($('pw').textContent)};
+
+/* business */
+function biz(){var c=num($('cost').value),p=num($('profit').value),r=num($('brate').value),x=num($('extra').value||'0'),o=$('bizOut');
+ if(!(c>0&&p>=0&&r>0&&x>=0)){o.innerHTML=hint('Enter your cost price, profit and dollar rate to see your selling price.');return}
+ var cost=c*r+x,sell=cost*(1+p/100);
+ o.innerHTML='<div class="result"><p class="text-sm font-medium">Sell each item for</p><p class="big text-naija-dark">'+money(sell)+'</p></div><div class="mt-3 grid gap-3 sm:grid-cols-3">'+stat(money(cost),'Your total cost')+stat(money(sell-cost),'Profit per item')+stat(money(sell/r,'$'),'Price in dollars')+'</div>'+hint('Profit is a markup on your total cost.')}
+['cost','profit','brate','extra'].forEach(function(id){$(id).oninput=biz});biz();
+$('useLive').onclick=function(){function use(){if(liveRate){$('brate').value=liveRate.toFixed(2);biz();toast('Live reference rate applied')}else toast('Live rate unavailable')}if(liveRate)use();else fetchRate().then(use)};
+
+$('year').textContent=new Date().getFullYear();
+renderGrid('');window.addEventListener('hashchange',route);route();
+})();
