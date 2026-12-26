@@ -32,7 +32,7 @@ var current='';
 function route(){
  var id=location.hash?location.hash.replace(/^#\/?/,''):(window.PAGE||''),t=TOOLS.filter(function(x){return x[0]===id})[0];
  current=t?id:'';
- $('home').classList.toggle('hidden',!!t||id==='about');$('toolView').classList.toggle('hidden',!t);$('about').classList.toggle('hidden',id!=='about');
+ $('home').classList.toggle('hidden',!!t||id==='about');$('hero').classList.toggle('hidden',!!t);document.documentElement.classList.toggle('in-tool',!!t);$('toolView').classList.toggle('hidden',!t);$('about').classList.toggle('hidden',id!=='about');
  $('drop').classList.add('hidden');$('topSearch').value='';
  all('.tool').forEach(function(s){s.classList.toggle('hidden',s.id!=='t-'+id)});
  $('guide').classList.toggle('hidden',!t||t[0]!==window.PAGE);
@@ -81,14 +81,18 @@ fillAll();
 /* age */
 function today(){var n=new Date();return new Date(Date.UTC(n.getFullYear(),n.getMonth(),n.getDate()))}
 function addMonths(d,m){var y=d.getUTCFullYear(),mo=d.getUTCMonth()+m,last=new Date(Date.UTC(y,mo+1,0)).getUTCDate();return new Date(Date.UTC(y,mo,Math.min(d.getUTCDate(),last)))}
-$('dob').max=today().toISOString().slice(0,10);$('dob').min='1900-01-01';
-$('dob').oninput=function(){var v=this.value,o=$('ageOut');if(!v){o.innerHTML=hint('Pick your date of birth to see your exact age.');return}
+(function(){var o=function(v,l){return '<option value="'+v+'">'+l+'</option>'},d=o('','Day'),m=o('','Month'),y=o('','Year'),i;
+ for(i=1;i<=31;i++)d+=o(i,i);'January February March April May June July August September October November December'.split(' ').forEach(function(n,k){m+=o(k+1,n)});
+ for(i=today().getUTCFullYear();i>=1900;i--)y+=o(i,i);$('dobD').innerHTML=d;$('dobM').innerHTML=m;$('dobY').innerHTML=y})();
+function age(){var o=$('ageOut'),d=+$('dobD').value,mo=+$('dobM').value,yr=+$('dobY').value;if(!d||!mo||!yr){o.innerHTML=hint('Pick your date of birth to see your exact age.');return}
+ var v=yr+'-'+('0'+mo).slice(-2)+'-'+('0'+d).slice(-2),chk=new Date(Date.UTC(yr,mo-1,d));if(chk.getUTCDate()!==d){o.innerHTML=hint('That month does not have '+d+' days. Check your date.');return}
  var b=new Date(v+'T00:00:00Z'),n=today();if(b>n||b.getUTCFullYear()<1900){o.innerHTML=hint('Enter a date between 1900 and today.');return}
  var m=(n.getUTCFullYear()-b.getUTCFullYear())*12+n.getUTCMonth()-b.getUTCMonth();if(addMonths(b,m)>n)m--;
  var days=Math.round((n-addMonths(b,m))/864e5),y=Math.floor(m/12);
  var k=n.getUTCFullYear()-b.getUTCFullYear(),nx=addMonths(b,k*12);if(nx<n){k++;nx=addMonths(b,k*12)}
  var left=Math.round((nx-n)/864e5);
- o.innerHTML='<div class="grid grid-cols-3 gap-3">'+stat(y,'Years')+stat(m%12,'Months')+stat(days,'Days')+'</div><div class="result mt-3 text-center">'+(left===0?'<p class="big">🎉 Happy Birthday!</p>':'<p class="text-sm font-medium">Next birthday (you turn '+k+')</p><p class="big text-naija-dark">'+left+(left===1?' day':' days')+'</p><p class="text-sm">'+nx.toLocaleDateString('en-GB',{timeZone:'UTC',weekday:'long',day:'numeric',month:'long',year:'numeric'})+'</p>')+'</div>'+hint('You have lived '+Math.round((n-b)/864e5).toLocaleString('en-US')+' days.')};
+ o.innerHTML='<div class="grid grid-cols-3 gap-3">'+stat(y,'Years')+stat(m%12,'Months')+stat(days,'Days')+'</div><div class="result mt-3 text-center">'+(left===0?'<p class="big">🎉 Happy Birthday!</p>':'<p class="text-sm font-medium">Next birthday (you turn '+k+')</p><p class="big text-naija-dark">'+left+(left===1?' day':' days')+'</p><p class="text-sm">'+nx.toLocaleDateString('en-GB',{timeZone:'UTC',weekday:'long',day:'numeric',month:'long',year:'numeric'})+'</p>')+'</div>'+hint('You have lived '+Math.round((n-b)/864e5).toLocaleString('en-US')+' days.')}
+['dobD','dobM','dobY'].forEach(function(i){$(i).onchange=age});
 
 /* words */
 function count(){var s=$('text').value,w=(s.match(/[\p{L}\p{N}]+(?:['’\-.,][\p{L}\p{N}]+)*/gu)||[]).length,
@@ -97,22 +101,27 @@ function count(){var s=$('text').value,w=(s.match(/[\p{L}\p{N}]+(?:['’\-.,][\p
 $('text').oninput=count;$('clearText').onclick=function(){$('text').value='';count()};$('copyText').onclick=function(){copy($('text').value)};count();
 
 /* qr */
-var qrMode='link';
-qrcode.stringToBytes=function(s){return Array.from(new TextEncoder().encode(s))};
-function waNumber(v){var d=v.replace(/[\s\-().]/g,'');if(!/^\+?\d+$/.test(d))return null;if(d[0]==='+')d=d.slice(1);else if(d.slice(0,2)==='00')d=d.slice(2);return d[0]!=='0'&&d.length>=8&&d.length<=15?d:null}
-function makeQR(){var v=$('qrIn').value.trim(),o=$('qrOut'),m=$('qrMsg');o.classList.add('hidden');
+var qrMode='link',qrTimer,qrUrl='';
+var QR_API='https://api.qrserver.com/v1/create-qr-code/?size=250x250&margin=10&data=';
+/* + or 00 keeps that country code; a local 0... number becomes 234... */
+function waNumber(v){var d=v.replace(/[\s\-().]/g,'');if(!/^\+?\d+$/.test(d))return null;if(d[0]==='+')d=d.slice(1);else if(d.slice(0,2)==='00')d=d.slice(2);else if(d[0]==='0'){if(d.length!==11)return null;d='234'+d.slice(1)}return d[0]!=='0'&&d.length>=8&&d.length<=15?d:null}
+function makeQR(){clearTimeout(qrTimer);var v=$('qrIn').value.trim(),o=$('qrOut'),m=$('qrMsg'),img=$('qrImg');o.classList.add('hidden');qrUrl='';
  if(!v){m.textContent='Your QR code appears as you type.';return}
- if(qrMode==='wa'){var n=waNumber(v);if(!n){m.textContent='Start with + and your country code, e.g. +1 415 555 0123.';return}var t=$('waMsg').value.trim();v='https://wa.me/'+n+(t?'?text='+encodeURIComponent(t):'')}
- try{var q=qrcode(0,'M');q.addData(v);q.make();var c=$('qrCanvas'),x=c.getContext('2d'),k=q.getModuleCount(),s=Math.max(6,Math.floor(1024/(k+8)));c.width=c.height=(k+8)*s;x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.fillStyle='#111';
-  for(var r=0;r<k;r++)for(var i=0;i<k;i++)if(q.isDark(r,i))x.fillRect((i+4)*s,(r+4)*s,s,s);
-  o.classList.remove('hidden');m.textContent=qrMode==='wa'?'Opens: '+v+' (test it by scanning before you print)':'Ready. Scan to test before you print.'}
- catch(e){m.textContent='That text is too long for a QR code. Please shorten it.'}}
+ var opens='';
+ if(qrMode==='wa'){var n=waNumber(v);if(!n){m.textContent='Enter a full number, e.g. 0803 123 4567, or start with + and your country code.';return}var t=$('waMsg').value.trim();v='https://wa.me/'+n+(t?'?text='+encodeURIComponent(t):'');opens='Opens: '+v+'. '}
+ var url;try{url=QR_API+encodeURIComponent(v)}catch(e){url=''}
+ if(!url||url.length>2000){m.textContent='That text is too long for a QR code. Please shorten it.';return}
+ m.textContent='Creating your QR code…';
+ qrTimer=setTimeout(function(){qrUrl=url;
+  img.onload=function(){if(qrUrl!==url)return;o.classList.remove('hidden');m.textContent=opens+'Ready. Scan to test before you print.'};
+  img.onerror=function(){if(qrUrl!==url)return;m.textContent='Could not create the QR code. Check your internet connection and try again.'};
+  if(img.getAttribute('src')===url&&img.complete&&img.naturalWidth)img.onload();else img.src=url},250)}
 $('qrIn').oninput=$('waMsg').oninput=makeQR;
-all('[data-qr]').forEach(function(b){b.onclick=function(){qrMode=b.dataset.qr;all('[data-qr]').forEach(function(x){x.classList.toggle('on',x===b)});var w=qrMode==='wa';$('waBox').classList.toggle('hidden',!w);$('qrLabel').textContent=w?'WhatsApp number':'Link or text';$('qrIn').placeholder=w?'+1 415 555 0123':'https://yourshop.com';$('qrIn').inputMode=w?'tel':'text';$('qrIn').value='';makeQR()}});
+all('[data-qr]').forEach(function(b){b.onclick=function(){qrMode=b.dataset.qr;all('[data-qr]').forEach(function(x){x.classList.toggle('on',x===b)});var w=qrMode==='wa';$('waBox').classList.toggle('hidden',!w);$('qrLabel').textContent=w?'WhatsApp number':'Link or text';$('qrIn').placeholder=w?'0803 123 4567':'https://yourshop.com';$('qrIn').inputMode=w?'tel':'text';$('qrIn').value='';makeQR()}});
 function save(href,name){var a=document.createElement('a');a.href=href;a.download=name;document.body.appendChild(a);a.click();a.remove()}
-$('qrDl').onclick=function(){save($('qrCanvas').toDataURL('image/png'),'toolshub-qr.png');toast('Not saved? Press and hold the QR code')};
-/* long-press saving on in-app browsers */
-$('qrCanvas').addEventListener('contextmenu',function(){var i=new Image();i.src=this.toDataURL();i.className=this.className;i.alt='QR code';var c=this;c.classList.add('hidden');c.parentNode.insertBefore(i,c);$('qrIn').addEventListener('input',function(){i.remove();c.classList.remove('hidden')},{once:true})});
+$('qrDl').onclick=function(){var url=qrUrl;if(!url)return;
+ fetch(url).then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(b){var u=URL.createObjectURL(b);save(u,'toolshub-qr.png');setTimeout(function(){URL.revokeObjectURL(u)},4000);toast('Not saved? Press and hold the QR code')})
+ .catch(function(){toast('Press and hold the QR code to save it')})};
 
 /* image */
 var src=null,job=0,url=null,fname='photo';

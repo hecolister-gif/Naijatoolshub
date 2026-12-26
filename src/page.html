@@ -14,7 +14,8 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛠️</text></svg>">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
-<style>/*CSS*/</style>
+<style>/*CSS*/html.in-tool #hero{display:none}</style>
+<script>if(window.PAGE||/^#\/(currency|age|words|qr|image|tags|loan|bmi|password|business)$/.test(location.hash))document.documentElement.className='in-tool'</script>
 </head>
 <body>
 <header class="sticky top-0 z-40 border-b border-black/5 bg-white/95 backdrop-blur">
@@ -54,13 +55,13 @@
   </section>
   <section class="grid gap-4 pb-6 sm:grid-cols-3">
    <div class="panel"><p class="text-2xl">⚡</p><h3 class="mt-2 font-bold">Fast on any phone</h3><p class="note !mt-1">Light pages that open quickly, even from a WhatsApp link.</p></div>
-   <div class="panel"><p class="text-2xl">🔒</p><h3 class="mt-2 font-bold">Private by design</h3><p class="note !mt-1">Your photos, text and passwords are processed on your own device.</p></div>
+   <div class="panel"><p class="text-2xl">🔒</p><h3 class="mt-2 font-bold">Private by design</h3><p class="note !mt-1">Your photos and passwords are processed on your own device.</p></div>
    <div class="panel"><p class="text-2xl">🎁</p><h3 class="mt-2 font-bold">Free, no account</h3><p class="note !mt-1">No sign up, no email, no payment.</p></div>
   </section>
  </div>
 
  <div id="toolView" class="mx-auto hidden max-w-3xl py-6">
-  <a href="#/" class="text-sm font-semibold text-naija-dark">← All tools</a>
+  <a href="#/" class="text-sm font-semibold text-naija-dark">← Back to All Tools</a>
   <div class="mb-5 mt-4 flex items-center gap-4"><div id="tIcon" class="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-white text-3xl shadow-card"></div><div><h1 id="tName" tabindex="-1" class="text-2xl font-extrabold leading-tight tracking-tight outline-none sm:text-3xl"></h1><p id="tDesc" class="text-sm text-gray-600"></p></div></div>
 
   <section id="t-currency" class="tool panel hidden">
@@ -75,7 +76,7 @@
   </section>
 
   <section id="t-age" class="tool panel hidden">
-   <label class="label" for="dob">Date of birth</label><input id="dob" type="date" class="field">
+   <fieldset><legend class="label">Date of birth</legend><div class="grid grid-cols-[1fr_1.6fr_1.2fr] gap-2"><select id="dobD" class="field !px-2" aria-label="Day"></select><select id="dobM" class="field !px-2" aria-label="Month"></select><select id="dobY" class="field !px-2" aria-label="Year"></select></div></fieldset>
    <div id="ageOut" class="mt-5" aria-live="polite"><p class="note">Pick your date of birth to see your exact age.</p></div>
   </section>
 
@@ -90,7 +91,7 @@
    <label class="label" for="qrIn" id="qrLabel">Link or text</label><input id="qrIn" class="field" placeholder="https://yourshop.com">
    <div id="waBox" class="hidden"><label class="label mt-3" for="waMsg">Pre-filled message (optional)</label><input id="waMsg" class="field" placeholder="Hello, I want to order…"></div>
    <p id="qrMsg" class="note" role="status">Your QR code appears as you type.</p>
-   <div id="qrOut" class="mt-4 hidden text-center"><canvas id="qrCanvas" class="mx-auto w-64 max-w-full rounded-2xl border" aria-label="QR code"></canvas><button id="qrDl" class="btn mt-4">⬇ Download PNG</button></div>
+   <div id="qrOut" class="mt-4 hidden text-center"><img id="qrImg" alt="Your QR code" width="250" height="250" class="mx-auto max-w-full rounded-2xl border"><button id="qrDl" class="btn mt-4">⬇ Download PNG</button></div>
   </section>
 
   <section id="t-image" class="tool panel hidden">
@@ -158,7 +159,7 @@
   <h1 class="text-3xl font-extrabold tracking-tight">About ToolsHub</h1>
   <p class="mt-4 leading-relaxed text-gray-700">ToolsHub is a Swiss Army Knife of free online tools for students, creators, traders and business owners. No sign up required.</p>
   <h2 class="mt-6 font-bold">Your privacy</h2>
-  <p class="mt-2 leading-relaxed text-gray-700">The tools run in your browser, so what you type or upload is not sent to us. The converter requests exchange rates from open.er-api.com, and fonts load from Google Fonts.</p>
+  <p class="mt-2 leading-relaxed text-gray-700">Most tools run in your browser, so what you type or upload is not sent to us. The QR Code Generator sends your link, text or number to api.qrserver.com to draw the code. The converter requests exchange rates from open.er-api.com, and fonts load from Google Fonts.</p>
   <h2 class="mt-6 font-bold">Please note</h2>
   <p class="mt-2 leading-relaxed text-gray-700">Results are estimates for guidance. Confirm exchange rates and loan terms with your bank or dealer before you pay.</p>
   <p class="mt-4 text-sm"><a class="underline" href="https://www.exchangerate-api.com" rel="noopener" target="_blank">Rates By Exchange Rate API</a></p>
@@ -167,6 +168,5 @@
 
 <footer class="mt-6 border-t border-black/5 bg-white">__LINKS__<div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 py-8 text-sm text-gray-600 sm:flex-row"><p class="font-bold text-ink">🛠️ ToolsHub</p><p>Free online tools · © <span id="year"></span></p></div></footer>
 <div id="toast" role="status" class="pointer-events-none fixed bottom-6 left-1/2 z-50 -translate-x-1/2 whitespace-nowrap rounded-full bg-ink px-5 py-3 text-sm font-semibold text-white opacity-0 transition"></div>
-<script>/*QR*/</script>
 <script>/*APP*/</script>
 </body></html>
