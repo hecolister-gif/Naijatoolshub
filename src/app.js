@@ -11,8 +11,9 @@ var TOOLS=[
 ['loan','💰','Loan / Interest Calculator','Monthly payment and total to repay.','borrow repayment'],
 ['bmi','⚖️','BMI Calculator','Check your body mass index.','weight height health'],
 ['password','🔐','Strong Password Generator','Secure passwords in one tap.','security random'],
-['business','🏦','Importer Price Calculator','Selling price in your currency.','profit seller import business']];
-var SLUG={currency:'currency-converter',age:'age-calculator',words:'word-counter',qr:'qr-code-generator',image:'image-compressor',tags:'hashtag-generator',loan:'loan-calculator',bmi:'bmi-calculator',password:'password-generator',business:'import-price-calculator'};
+['business','🏦','Importer Price Calculator','Selling price in your currency.','profit seller import business'],
+['cgpa','🎓','CGPA Calculator','Your GPA and CGPA on the 5-point scale.','gpa grade student university polytechnic result']];
+var SLUG={currency:'currency-converter',age:'age-calculator',words:'word-counter',qr:'qr-code-generator',image:'image-compressor',tags:'hashtag-generator',loan:'loan-calculator',bmi:'bmi-calculator',password:'password-generator',business:'import-price-calculator',cgpa:'cgpa-calculator'};
 var num=function(v){var s=String(v).replace(/[,\s$%]/g,'');return /^(\d+\.?\d*|\.\d+)$/.test(s)?parseFloat(s):NaN};
 var money=function(n,c){return (c?c+' ':'')+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})};
 var stat=function(v,l){return '<div class="stat"><b>'+v+'</b><span>'+l+'</span></div>'};
@@ -189,6 +190,26 @@ function biz(){var c=num($('cost').value),p=num($('profit').value),r=num($('brat
 $('ccur').onchange=$('scur').onchange=function(){bizEdited=false;bizRate();biz()};
 $('useLive').onclick=function(){bizEdited=false;function use(){bizRate();biz();toast(rates?'Live reference rate applied':'Live rate unavailable')}if(rates)use();else fetchRate().then(use)};
 setRate();convert();bizRate();biz();
+
+/* cgpa */
+function courseRow(){var d=document.createElement('div'),n=$('courses').children.length+1;d.className='grid grid-cols-2 gap-2';
+ d.innerHTML='<input class="field" inputmode="numeric" placeholder="Units" aria-label="Course '+n+' units"><select class="field" aria-label="Course '+n+' grade"><option value="">Grade</option><option value="5">A</option><option value="4">B</option><option value="3">C</option><option value="2">D</option><option value="1">E</option><option value="0">F</option></select>';
+ $('courses').appendChild(d)}
+function cgpa(){var units=0,points=0,bad=false,o=$('cgpaOut');
+ all('#courses > div').forEach(function(d){var u=d.querySelector('input').value.trim(),g=d.querySelector('select').value;if(!u||g==='')return;var n=num(u);if(!(n>=1&&n<=30&&n%1===0)){bad=true;return}units+=n;points+=n*g});
+ if(bad){o.innerHTML=hint('Units must be a whole number from 1 to 30.');return}
+ if(!units){o.innerHTML=hint('Enter the units and grade for each course.');return}
+ var html='<div class="result text-center"><p class="text-sm font-medium">GPA for these courses</p><p class="big text-naija-dark">'+(points/units).toFixed(2)+'</p><p class="text-sm">'+units+' units</p></div>';
+ var pc=$('prevCgpa').value.trim(),pu=$('prevUnits').value.trim();
+ if(pc||pu){var c=num(pc),n=num(pu);
+  if(c>=0&&c<=5&&n>=1&&n<=500)html+='<div class="result mt-3 text-center"><p class="text-sm font-medium">New CGPA</p><p class="big text-naija-dark">'+((c*n+points)/(n+units)).toFixed(2)+'</p><p class="text-sm">'+(n+units)+' units in total</p></div>';
+  else html+=hint('For your CGPA, enter both a previous CGPA (0 to 5) and previous units.')}
+ o.innerHTML=html}
+function resetCourses(){$('courses').innerHTML='';for(var i=0;i<5;i++)courseRow();cgpa()}
+$('addCourse').onclick=function(){courseRow()};
+$('clearCourses').onclick=function(){$('prevCgpa').value='';$('prevUnits').value='';resetCourses()};
+$('t-cgpa').addEventListener('input',cgpa);$('t-cgpa').addEventListener('change',cgpa);
+resetCourses();
 
 $('year').textContent=new Date().getFullYear();
 renderGrid('');window.addEventListener('hashchange',route);route();
