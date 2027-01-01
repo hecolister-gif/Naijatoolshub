@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <style>/*CSS*/html.in-tool #hero{display:none}</style>
-<script>if(window.PAGE||/^#\/(currency|age|words|qr|image|tags|loan|bmi|password|business|cgpa)$/.test(location.hash))document.documentElement.className='in-tool'</script>
+<script>if(window.PAGE||/^#\/(currency|age|words|qr|image|tags|loan|bmi|password|business|cgpa|invoice)$/.test(location.hash))document.documentElement.className='in-tool'</script>
 </head>
 <body>
 <header class="sticky top-0 z-40 border-b border-black/5 bg-white/95 backdrop-blur">
@@ -161,6 +161,24 @@
    </div>
    <div id="cgpaOut" class="mt-5" aria-live="polite"></div>
    <p class="note">A = 5, B = 4, C = 3, D = 2, E = 1, F = 0. Some schools grade differently, so check your student handbook.</p>
+  </section>
+
+  <section id="t-invoice" class="tool panel hidden">
+   <div class="grid gap-4 sm:grid-cols-2">
+    <div><label class="label" for="invType">Document</label><select id="invType" class="field"><option value="Receipt">Receipt</option><option value="Invoice">Invoice</option></select></div>
+    <div><label class="label" for="invBiz">Your business name</label><input id="invBiz" class="field" maxlength="60" placeholder="e.g. Ada Stores"></div>
+    <div><label class="label" for="invPhone">Your phone (optional)</label><input id="invPhone" class="field" inputmode="tel" maxlength="30"></div>
+    <div><label class="label" for="invCust">Customer name (optional)</label><input id="invCust" class="field" maxlength="60"></div>
+   </div>
+   <p class="label mt-5">Items</p>
+   <div id="invItems" class="space-y-2"></div>
+   <button id="addItem" class="btn-soft mt-3">+ Add item</button>
+   <label class="label mt-5" for="invPaid">Amount paid (₦, optional)</label><input id="invPaid" class="field" inputmode="decimal">
+   <div id="invMsg" aria-live="polite"></div>
+   <pre id="invOut" class="result mt-5 hidden whitespace-pre-wrap break-words font-mono text-sm"></pre>
+   <div class="mt-4 grid grid-cols-2 gap-3"><button id="invSend" class="btn">Send on WhatsApp</button><button id="invCopy" class="btn-soft">Copy</button></div>
+   <button id="invClear" class="btn-soft mt-3 w-full">Start a new one</button>
+   <p class="note">Nothing is saved, so copy or send it before you leave. Sending opens WhatsApp with the text filled in.</p>
   </section>
 
   <div id="guide" class="panel mt-4 hidden">__GUIDE__</div>

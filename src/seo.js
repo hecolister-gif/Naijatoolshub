@@ -32,4 +32,7 @@ exports.tools=[
 [['Is profit a markup or margin?','It is a markup on total cost. A 30% markup is about a 23% margin on the selling price.'],['Does it include platform fees?','No. Add them to the shipping and duty box if you pay them per item.']]],
 ['cgpa-calculator','cgpa','CGPA Calculator','Calculate your GPA and CGPA on the 5-point scale used by many Nigerian universities.',
 ['Enter the units and grade for each course. Each grade point is multiplied by the course units, and the total is divided by the total units.','To update your CGPA, also enter your previous CGPA and the total units behind it.'],
-[['What are the grade points?','A is 5, B is 4, C is 3, D is 2, E is 1 and F is 0. Some schools use another scale, so check your handbook.'],['Are my grades saved?','No. They are calculated on your device.']]]];
+[['What are the grade points?','A is 5, B is 4, C is 3, D is 2, E is 1 and F is 0. Some schools use another scale, so check your handbook.'],['Are my grades saved?','No. They are calculated on your device.']]],
+['invoice-maker','invoice','Invoice and Receipt Maker','Make a simple receipt or invoice in naira and send it to your customer on WhatsApp.',
+['Enter your business name and add each item with its quantity and price. The total is worked out for you.','Add the amount paid to show the balance or change, then send the text on WhatsApp or copy it.'],
+[['Are my records saved?','No. Keep a copy of each one you send, because closing the page clears it.'],['Is this a tax invoice?','No. It is a simple sales record. Ask an accountant if you need a formal tax invoice.']]]];
