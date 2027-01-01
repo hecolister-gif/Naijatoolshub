@@ -35,4 +35,7 @@ exports.tools=[
 [['What are the grade points?','A is 5, B is 4, C is 3, D is 2, E is 1 and F is 0. Some schools use another scale, so check your handbook.'],['Are my grades saved?','No. They are calculated on your device.']]],
 ['invoice-maker','invoice','Invoice and Receipt Maker','Make a simple receipt or invoice in naira and send it to your customer on WhatsApp.',
 ['Enter your business name and add each item with its quantity and price. The total is worked out for you.','Add the amount paid to show the balance or change, then send the text on WhatsApp or copy it.'],
-[['Are my records saved?','No. Keep a copy of each one you send, because closing the page clears it.'],['Is this a tax invoice?','No. It is a simple sales record. Ask an accountant if you need a formal tax invoice.']]]];
+[['Are my records saved?','No. Keep a copy of each one you send, because closing the page clears it.'],['Is this a tax invoice?','No. It is a simple sales record. Ask an accountant if you need a formal tax invoice.']]],
+['article-outline-maker','outline','Article Outline Maker','Get a title, headings and writing prompts for your blog post or article.',
+['Enter your topic and choose the type of article. You get a title with headings to follow.','Write your own points under each heading and check facts before you publish.'],
+[['Does it write the full article?','No. It gives a template outline with prompts, and you do the writing.'],['Is my topic uploaded?','No. The outline is made on your device.']]]];

@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <style>/*CSS*/html.in-tool #hero{display:none}</style>
-<script>if(window.PAGE||/^#\/(currency|age|words|qr|image|tags|loan|bmi|password|business|cgpa|invoice)$/.test(location.hash))document.documentElement.className='in-tool'</script>
+<script>if(window.PAGE||/^#\/(currency|age|words|qr|image|tags|loan|bmi|password|business|cgpa|invoice|outline)$/.test(location.hash))document.documentElement.className='in-tool'</script>
 </head>
 <body>
 <header class="sticky top-0 z-40 border-b border-black/5 bg-white/95 backdrop-blur">
@@ -179,6 +179,16 @@
    <div class="mt-4 grid grid-cols-2 gap-3"><button id="invSend" class="btn">Send on WhatsApp</button><button id="invCopy" class="btn-soft">Copy</button></div>
    <button id="invClear" class="btn-soft mt-3 w-full">Start a new one</button>
    <p class="note">Nothing is saved, so copy or send it before you leave. Sending opens WhatsApp with the text filled in.</p>
+  </section>
+
+  <section id="t-outline" class="tool panel hidden">
+   <form id="outForm"><label class="label" for="outTopic">Article topic</label><input id="outTopic" class="field" maxlength="80" placeholder="e.g. Poultry farming">
+    <label class="label mt-4" for="outType">Article type</label><select id="outType" class="field"><option value="how">How-to guide</option><option value="list">List of tips</option><option value="explain">Explainer</option><option value="opinion">Opinion</option></select>
+    <button class="btn mt-4 w-full">Make outline</button></form>
+   <p id="outMsg" class="note" role="status"></p>
+   <pre id="outOut" class="result mt-4 hidden whitespace-pre-wrap break-words text-sm" style="font-family:inherit"></pre>
+   <button id="outCopy" class="btn-soft mt-3 w-full">Copy outline</button>
+   <p class="note">This gives headings and writing prompts from templates. You write the article and check your facts.</p>
   </section>
 
   <div id="guide" class="panel mt-4 hidden">__GUIDE__</div>
