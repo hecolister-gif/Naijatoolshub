@@ -12,8 +12,9 @@ var TOOLS=[
 ['bmi','⚖️','BMI Calculator','Check your body mass index.','weight height health'],
 ['password','🔐','Strong Password Generator','Secure passwords in one tap.','security random'],
 ['business','🏦','Importer Price Calculator','Selling price in your currency.','profit seller import business'],
-['cgpa','🎓','CGPA Calculator','Your GPA and CGPA on the 5-point scale.','gpa grade student university polytechnic result']];
-var SLUG={currency:'currency-converter',age:'age-calculator',words:'word-counter',qr:'qr-code-generator',image:'image-compressor',tags:'hashtag-generator',loan:'loan-calculator',bmi:'bmi-calculator',password:'password-generator',business:'import-price-calculator',cgpa:'cgpa-calculator'};
+['cgpa','🎓','CGPA Calculator','Your GPA and CGPA on the 5-point scale.','gpa grade student university polytechnic result'],
+['invoice','🧾','Invoice and Receipt Maker','Make a receipt or invoice and send it on WhatsApp.','bill sales trader shop business']];
+var SLUG={currency:'currency-converter',age:'age-calculator',words:'word-counter',qr:'qr-code-generator',image:'image-compressor',tags:'hashtag-generator',loan:'loan-calculator',bmi:'bmi-calculator',password:'password-generator',business:'import-price-calculator',cgpa:'cgpa-calculator',invoice:'invoice-maker'};
 var num=function(v){var s=String(v).replace(/[,\s$%]/g,'');return /^(\d+\.?\d*|\.\d+)$/.test(s)?parseFloat(s):NaN};
 var money=function(n,c){return (c?c+' ':'')+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})};
 var stat=function(v,l){return '<div class="stat"><b>'+v+'</b><span>'+l+'</span></div>'};
@@ -210,6 +211,36 @@ $('addCourse').onclick=function(){courseRow()};
 $('clearCourses').onclick=function(){$('prevCgpa').value='';$('prevUnits').value='';resetCourses()};
 $('t-cgpa').addEventListener('input',cgpa);$('t-cgpa').addEventListener('change',cgpa);
 resetCourses();
+
+/* invoice */
+var invText='';
+function itemRow(){var d=document.createElement('div'),n=$('invItems').children.length+1;d.className='grid grid-cols-3 gap-2';
+ d.innerHTML='<input class="field col-span-3" data-k="name" maxlength="60" placeholder="Item name" aria-label="Item '+n+' name"><input class="field" data-k="qty" inputmode="decimal" placeholder="Qty" aria-label="Item '+n+' quantity"><input class="field col-span-2" data-k="price" inputmode="decimal" placeholder="Price each (₦)" aria-label="Item '+n+' price">';
+ $('invItems').appendChild(d)}
+function invoice(){var lines=[],total=0,bad=false;
+ all('#invItems > div').forEach(function(d){var v=function(k){return d.querySelector('[data-k="'+k+'"]').value.trim()},name=v('name'),q=v('qty'),p=v('price');
+  if(!name&&!q&&!p)return;var qty=q?num(q):1,price=num(p);
+  if(!name||!(qty>0&&qty<=1e6)||!(price>=0&&price<=1e12)){bad=true;return}
+  var amt=Math.round(qty*price*100)/100;total+=amt;lines.push(name+'\n  '+qty+' x '+money(price,'₦')+' = '+money(amt,'₦'))});
+ var paidRaw=$('invPaid').value.trim(),paid=num(paidRaw),biz=$('invBiz').value.trim(),msg='';
+ if(bad)msg='Each item needs a name and a price. Quantity must be more than 0.';
+ else if(paidRaw&&!(paid>=0))msg='Check the amount paid.';
+ else if(!biz||!lines.length)msg='Enter your business name and at least one item.';
+ invText='';
+ if(!msg){var type=$('invType').value,phone=$('invPhone').value.trim(),cust=$('invCust').value.trim();
+  var out=[biz.toUpperCase()];if(phone)out.push(phone);
+  out.push('',type.toUpperCase(),'Date: '+new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}));
+  if(cust)out.push('Customer: '+cust);
+  out.push('');out=out.concat(lines);out.push('','TOTAL: '+money(total,'₦'));
+  if(paidRaw){var left=Math.round((total-paid)*100)/100;out.push('Paid: '+money(paid,'₦'),(left<0?'Change: ':'Balance: ')+money(Math.abs(left),'₦'))}
+  out.push('','Thank you!');invText=out.join('\n')}
+ $('invMsg').innerHTML=msg?hint(msg):'';$('invOut').textContent=invText;$('invOut').classList.toggle('hidden',!invText)}
+function resetInvoice(){$('invItems').innerHTML='';itemRow();itemRow();$('invCust').value='';$('invPaid').value='';invoice()}
+$('addItem').onclick=itemRow;$('invClear').onclick=resetInvoice;
+$('invCopy').onclick=function(){copy(invText)};
+$('invSend').onclick=function(){if(!invText)return toast('Fill in the details first');window.open('https://wa.me/?text='+encodeURIComponent(invText),'_blank','noopener')};
+$('t-invoice').addEventListener('input',invoice);$('t-invoice').addEventListener('change',invoice);
+resetInvoice();
 
 $('year').textContent=new Date().getFullYear();
 renderGrid('');window.addEventListener('hashchange',route);route();
