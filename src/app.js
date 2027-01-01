@@ -13,8 +13,9 @@ var TOOLS=[
 ['password','🔐','Strong Password Generator','Secure passwords in one tap.','security random'],
 ['business','🏦','Importer Price Calculator','Selling price in your currency.','profit seller import business'],
 ['cgpa','🎓','CGPA Calculator','Your GPA and CGPA on the 5-point scale.','gpa grade student university polytechnic result'],
-['invoice','🧾','Invoice and Receipt Maker','Make a receipt or invoice and send it on WhatsApp.','bill sales trader shop business']];
-var SLUG={currency:'currency-converter',age:'age-calculator',words:'word-counter',qr:'qr-code-generator',image:'image-compressor',tags:'hashtag-generator',loan:'loan-calculator',bmi:'bmi-calculator',password:'password-generator',business:'import-price-calculator',cgpa:'cgpa-calculator',invoice:'invoice-maker'};
+['invoice','🧾','Invoice and Receipt Maker','Make a receipt or invoice and send it on WhatsApp.','bill sales trader shop business'],
+['outline','📝','Article Outline Maker','Headings and writing prompts for your topic.','article generator blog writer essay content']];
+var SLUG={currency:'currency-converter',age:'age-calculator',words:'word-counter',qr:'qr-code-generator',image:'image-compressor',tags:'hashtag-generator',loan:'loan-calculator',bmi:'bmi-calculator',password:'password-generator',business:'import-price-calculator',cgpa:'cgpa-calculator',invoice:'invoice-maker',outline:'article-outline-maker'};
 var num=function(v){var s=String(v).replace(/[,\s$%]/g,'');return /^(\d+\.?\d*|\.\d+)$/.test(s)?parseFloat(s):NaN};
 var money=function(n,c){return (c?c+' ':'')+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})};
 var stat=function(v,l){return '<div class="stat"><b>'+v+'</b><span>'+l+'</span></div>'};
@@ -241,6 +242,19 @@ $('invCopy').onclick=function(){copy(invText)};
 $('invSend').onclick=function(){if(!invText)return toast('Fill in the details first');window.open('https://wa.me/?text='+encodeURIComponent(invText),'_blank','noopener')};
 $('t-invoice').addEventListener('input',invoice);$('t-invoice').addEventListener('change',invoice);
 resetInvoice();
+
+/* article outline */
+var outText='';
+var OUTLINES={
+how:['A practical guide to {t}',['Introduction','Who needs this guide, and what problem does it solve?'],['What you need','List the tools, money, time or skills required.'],['Step-by-step','Explain each step in order, with an example.'],['Common mistakes','What goes wrong, and how can the reader avoid it?'],['Conclusion','Sum up and give the first action to take.']],
+list:['Useful tips on {t}',['Introduction','Why should the reader care about this topic?'],['Tip 1','Give the most useful tip first, with an example.'],['Tip 2','Share a way to save time or money.'],['Tip 3','Warn about a common mistake.'],['Tip 4','Add something from your own experience.'],['Conclusion','Which tip should the reader try today?']],
+explain:['{t}: what you should know',['Introduction','Say what the topic is in one or two simple sentences.'],['Background','How did it start, or why does it matter now?'],['How it works','Break it into simple parts, with an example.'],['Benefits and challenges','Give both sides fairly.'],['Common questions','Answer three questions readers often ask.'],['Conclusion','What is the one thing to remember?']],
+opinion:['My view on {t}',['Introduction','State your position clearly.'],['Reason 1','Give your strongest reason and your evidence.'],['Reason 2','Add a real example or experience.'],['The other side','What would someone who disagrees say? Answer them fairly.'],['Conclusion','Restate your view and invite readers to respond.']]};
+$('outForm').onsubmit=function(e){e.preventDefault();var t=$('outTopic').value.trim().replace(/\s+/g,' ');outText='';
+ if(t){var o=OUTLINES[$('outType').value],title=o[0].replace('{t}',function(){return t});
+  outText=title.charAt(0).toUpperCase()+title.slice(1)+'\n\n'+o.slice(1).map(function(s){return s[0]+'\n- '+s[1]}).join('\n\n')}
+ $('outMsg').textContent=t?'':'Type a topic first.';$('outOut').textContent=outText;$('outOut').classList.toggle('hidden',!t)};
+$('outCopy').onclick=function(){copy(outText)};
 
 $('year').textContent=new Date().getFullYear();
 renderGrid('');window.addEventListener('hashchange',route);route();
