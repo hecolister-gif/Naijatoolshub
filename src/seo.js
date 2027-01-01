@@ -29,4 +29,7 @@ exports.tools=[
 [['Do you keep my password?','No. It is created in your browser and not sent anywhere.'],['Why are some letters missing?','Characters that look alike, such as l, I, O, 0 and 1, are left out.']]],
 ['import-price-calculator','business','Importer Selling Price Calculator','Turn a foreign cost price, profit percentage and shipping into a selling price in your currency.',
 ['Choose your currencies, then enter your cost price, your exchange rate, shipping and duty per item, and your profit percentage.','Selling price is total cost plus your markup. Update the rate whenever you restock so you do not sell below replacement cost.'],
-[['Is profit a markup or margin?','It is a markup on total cost. A 30% markup is about a 23% margin on the selling price.'],['Does it include platform fees?','No. Add them to the shipping and duty box if you pay them per item.']]]];
+[['Is profit a markup or margin?','It is a markup on total cost. A 30% markup is about a 23% margin on the selling price.'],['Does it include platform fees?','No. Add them to the shipping and duty box if you pay them per item.']]],
+['cgpa-calculator','cgpa','CGPA Calculator','Calculate your GPA and CGPA on the 5-point scale used by many Nigerian universities.',
+['Enter the units and grade for each course. Each grade point is multiplied by the course units, and the total is divided by the total units.','To update your CGPA, also enter your previous CGPA and the total units behind it.'],
+[['What are the grade points?','A is 5, B is 4, C is 3, D is 2, E is 1 and F is 0. Some schools use another scale, so check your handbook.'],['Are my grades saved?','No. They are calculated on your device.']]]];
