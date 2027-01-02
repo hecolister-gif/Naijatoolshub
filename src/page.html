@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <style>/*CSS*/html.in-tool #hero{display:none}</style>
-<script>if(window.PAGE||/^#\/(currency|age|words|qr|image|tags|loan|bmi|password|business|cgpa|invoice|outline|hijri|trends|pdf|meet)$/.test(location.hash))document.documentElement.className='in-tool'</script>
+<script>if(window.PAGE||/^#\/(currency|age|words|qr|image|tags|loan|bmi|password|business|cgpa|invoice|outline|hijri|trends|pdf|meet|units)$/.test(location.hash))document.documentElement.className='in-tool'</script>
 </head>
 <body>
 <header class="sticky top-0 z-40 border-b border-black/5 bg-white/95 backdrop-blur">
@@ -227,6 +227,13 @@
    <label class="label mt-4" for="mtAdd">Add another city</label><select id="mtAdd" class="field"></select>
    <ul id="mtOut" class="mt-5 space-y-2" aria-live="polite"></ul>
    <button id="mtCopy" class="btn-soft mt-4 w-full">Copy times</button>
+  </section>
+
+  <section id="t-units" class="tool panel hidden">
+   <label class="label" for="unType">What are you converting?</label><select id="unType" class="field"></select>
+   <label class="label mt-4" for="unVal">Value</label><input id="unVal" class="field" inputmode="text" value="1">
+   <div class="mt-4 grid grid-cols-[1fr_auto_1fr] items-end gap-2"><div class="min-w-0"><label class="label" for="unFrom">From</label><select id="unFrom" class="field !px-2"></select></div><button id="unSwap" class="btn-soft !py-3.5" aria-label="Swap units">⇄</button><div class="min-w-0"><label class="label" for="unTo">To</label><select id="unTo" class="field !px-2"></select></div></div>
+   <div class="result mt-5" aria-live="polite"><p id="unOut" class="big text-naija-dark"></p></div>
   </section>
 
   <div id="guide" class="panel mt-4 hidden">__GUIDE__</div>
