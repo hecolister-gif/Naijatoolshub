@@ -15,8 +15,9 @@ var TOOLS=[
 ['cgpa','🎓','CGPA Calculator','Your GPA and CGPA on the 5-point scale.','gpa grade student university polytechnic result'],
 ['invoice','🧾','Invoice and Receipt Maker','Make a receipt or invoice and send it on WhatsApp.','bill sales trader shop business'],
 ['outline','📝','Article Outline Maker','Headings and writing prompts for your topic.','article generator blog writer essay content'],
-['hijri','🌙','Islamic Calendar Calculator','Convert Hijri dates and see coming Islamic dates.','hijri muslim ramadan eid arafah muharram date converter']];
-var SLUG={currency:'currency-converter',age:'age-calculator',words:'word-counter',qr:'qr-code-generator',image:'image-compressor',tags:'hashtag-generator',loan:'loan-calculator',bmi:'bmi-calculator',password:'password-generator',business:'import-price-calculator',cgpa:'cgpa-calculator',invoice:'invoice-maker',outline:'article-outline-maker',hijri:'islamic-calendar'};
+['hijri','🌙','Islamic Calendar Calculator','Convert Hijri dates and see coming Islamic dates.','hijri muslim ramadan eid arafah muharram date converter'],
+['trends','📈','Keyword Trend Research','Compare search interest on Google Trends.','google trends seo keyword blog research']];
+var SLUG={currency:'currency-converter',age:'age-calculator',words:'word-counter',qr:'qr-code-generator',image:'image-compressor',tags:'hashtag-generator',loan:'loan-calculator',bmi:'bmi-calculator',password:'password-generator',business:'import-price-calculator',cgpa:'cgpa-calculator',invoice:'invoice-maker',outline:'article-outline-maker',hijri:'islamic-calendar',trends:'keyword-trends'};
 var num=function(v){var s=String(v).replace(/[,\s$%]/g,'');return /^(\d+\.?\d*|\.\d+)$/.test(s)?parseFloat(s):NaN};
 var money=function(n,c){return (c?c+' ':'')+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})};
 var stat=function(v,l){return '<div class="stat"><b>'+v+'</b><span>'+l+'</span></div>'};
@@ -278,6 +279,12 @@ if(hFmt){$('hM').innerHTML=HM.map(function(n,i){return '<option value="'+(i+1)+'
  var now=today();$('gDate').value=now.toISOString().slice(0,10);
  $('hAdj').onchange=hRender;$('gDate').oninput=gConv;$('hD').oninput=$('hY').oninput=$('hM').onchange=hConv;hRender();
 }else $('t-hijri').innerHTML=hint('This browser cannot show the Islamic calendar. Please update it or try Chrome.');
+
+/* trends */
+$('trForm').onsubmit=function(e){e.preventDefault();var q=$('trQ').value.split(',').map(function(s){return s.trim()}).filter(Boolean);
+ if(!q.length||q.length>5)return void($('trMsg').textContent='Enter 1 to 5 keywords, separated by commas.');
+ var u='https://trends.google.com/trends/explore?date='+encodeURIComponent($('trTime').value)+($('trGeo').value?'&geo='+$('trGeo').value:'')+'&q='+q.map(encodeURIComponent).join(',');
+ $('trMsg').textContent="Opening Google's website in a new tab.";window.open(u,'_blank','noopener')};
 
 $('year').textContent=new Date().getFullYear();
 renderGrid('');window.addEventListener('hashchange',route);route();
