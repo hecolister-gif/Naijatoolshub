@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <style>/*CSS*/html.in-tool #hero{display:none}</style>
-<script>if(window.PAGE||/^#\/(currency|age|words|qr|image|tags|loan|bmi|password|business|cgpa|invoice|outline)$/.test(location.hash))document.documentElement.className='in-tool'</script>
+<script>if(window.PAGE||/^#\/(currency|age|words|qr|image|tags|loan|bmi|password|business|cgpa|invoice|outline|hijri)$/.test(location.hash))document.documentElement.className='in-tool'</script>
 </head>
 <body>
 <header class="sticky top-0 z-40 border-b border-black/5 bg-white/95 backdrop-blur">
@@ -189,6 +189,19 @@
    <pre id="outOut" class="result mt-4 hidden whitespace-pre-wrap break-words text-sm" style="font-family:inherit"></pre>
    <button id="outCopy" class="btn-soft mt-3 w-full">Copy outline</button>
    <p class="note">This gives headings and writing prompts from templates. You write the article and check your facts.</p>
+  </section>
+
+  <section id="t-hijri" class="tool panel hidden">
+   <div class="result text-center"><p class="text-sm font-medium">Today</p><p id="hToday" class="big text-naija-dark"></p></div>
+   <label class="label mt-5" for="hAdj">Local moon sighting</label><select id="hAdj" class="field"><option value="0">Same as Umm al-Qura (Saudi Arabia)</option><option value="-1">Month began 1 day later here</option><option value="-2">Month began 2 days later here</option><option value="1">Month began 1 day earlier here</option></select>
+   <h2 class="mt-6 font-bold">Gregorian to Hijri</h2>
+   <input id="gDate" type="date" min="1940-01-01" max="2076-12-31" class="field mt-2" aria-label="Gregorian date">
+   <p id="gOut" class="note" aria-live="polite"></p>
+   <h2 class="mt-6 font-bold">Hijri to Gregorian</h2>
+   <div class="mt-2 grid grid-cols-[1fr_1.8fr_1.2fr] gap-2"><input id="hD" class="field !px-2" inputmode="numeric" placeholder="Day" aria-label="Hijri day"><select id="hM" class="field !px-2" aria-label="Hijri month"></select><input id="hY" class="field !px-2" inputmode="numeric" placeholder="Year" aria-label="Hijri year"></div>
+   <p id="hOut" class="note" aria-live="polite"></p>
+   <h2 class="mt-6 font-bold">Coming Islamic dates</h2><ul id="hEvents" class="mt-3 space-y-2"></ul>
+   <p class="note rounded-xl bg-gold-soft p-3 !text-ink">These are calculated dates and can differ by a day or more. For Ramadan, Eid and other acts of worship, follow the announcement of your recognised Islamic authority, such as the Sultan of Sokoto in Nigeria. The Islamic day begins at sunset.</p>
   </section>
 
   <div id="guide" class="panel mt-4 hidden">__GUIDE__</div>
