@@ -18,8 +18,9 @@ var TOOLS=[
 ['hijri','🌙','Islamic Calendar Calculator','Convert Hijri dates and see coming Islamic dates.','hijri muslim ramadan eid arafah muharram date converter'],
 ['trends','📈','Keyword Trend Research','Compare search interest on Google Trends.','google trends seo keyword blog research'],
 ['pdf','📄','Images to PDF','Turn photos into one PDF on your own device.','jpg png picture convert document scan'],
-['meet','🌍','Time Zone Meeting Planner','See your meeting time in other cities.','timezone world clock call international']];
-var SLUG={currency:'currency-converter',age:'age-calculator',words:'word-counter',qr:'qr-code-generator',image:'image-compressor',tags:'hashtag-generator',loan:'loan-calculator',bmi:'bmi-calculator',password:'password-generator',business:'import-price-calculator',cgpa:'cgpa-calculator',invoice:'invoice-maker',outline:'article-outline-maker',hijri:'islamic-calendar',trends:'keyword-trends',pdf:'images-to-pdf',meet:'meeting-planner'};
+['meet','🌍','Time Zone Meeting Planner','See your meeting time in other cities.','timezone world clock call international'],
+['units','📏','Unit Converter','Length, weight, temperature, area and more.','metre feet kg pounds celsius fahrenheit litre convert']];
+var SLUG={currency:'currency-converter',age:'age-calculator',words:'word-counter',qr:'qr-code-generator',image:'image-compressor',tags:'hashtag-generator',loan:'loan-calculator',bmi:'bmi-calculator',password:'password-generator',business:'import-price-calculator',cgpa:'cgpa-calculator',invoice:'invoice-maker',outline:'article-outline-maker',hijri:'islamic-calendar',trends:'keyword-trends',pdf:'images-to-pdf',meet:'meeting-planner',units:'unit-converter'};
 var num=function(v){var s=String(v).replace(/[,\s$%]/g,'');return /^(\d+\.?\d*|\.\d+)$/.test(s)?parseFloat(s):NaN};
 var money=function(n,c){return (c?c+' ':'')+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})};
 var stat=function(v,l){return '<div class="stat"><b>'+v+'</b><span>'+l+'</span></div>'};
@@ -344,6 +345,27 @@ $('mtAdd').onchange=function(){if(this.value!==''&&mtExtra.indexOf(+this.value)<
 $('mtOut').onclick=function(e){var b=e.target.closest('[data-rm]');if(!b)return;mtExtra=mtExtra.filter(function(i){return i!==+b.dataset.rm});meet()};
 $('mtCopy').onclick=function(){copy(mtText)};
 meet();
+
+/* units: each factor is the size in the base unit */
+var UNITS={Length:{metre:1,kilometre:1000,centimetre:0.01,millimetre:0.001,mile:1609.344,yard:0.9144,foot:0.3048,inch:0.0254},
+Weight:{kilogram:1,gram:0.001,tonne:1000,pound:0.45359237,ounce:0.028349523125},
+Temperature:{Celsius:1,Fahrenheit:1,Kelvin:1},
+Area:{'square metre':1,'square foot':0.09290304,'square kilometre':1e6,hectare:1e4,acre:4046.8564224},
+Volume:{litre:1,millilitre:0.001,'cubic metre':1000,'US gallon':3.785411784,'UK gallon':4.54609},
+Speed:{'km per hour':1,'miles per hour':1.609344,'metres per second':3.6,knot:1.852},
+Data:{MB:1,KB:0.001,GB:1000,TB:1e6}};
+function unOpts(list){return list.map(function(n){return '<option>'+n+'</option>'}).join('')}
+function unSet(){var k=Object.keys(UNITS[$('unType').value]);$('unFrom').innerHTML=$('unTo').innerHTML=unOpts(k);$('unTo').selectedIndex=1;unCalc()}
+function unCalc(){var raw=$('unVal').value.replace(/[,\s]/g,''),v=/^-?(\d+\.?\d*|\.\d+)$/.test(raw)?parseFloat(raw):NaN,type=$('unType').value,f=$('unFrom').value,t=$('unTo').value,o=$('unOut'),r;
+ if(isNaN(v)){o.textContent='Enter a number';return}
+ if(type==='Temperature'){var c=f==='Fahrenheit'?(v-32)*5/9:f==='Kelvin'?v-273.15:v;
+  if(c< -273.15-1e-9){o.textContent='Below absolute zero';return}
+  r=t==='Fahrenheit'?c*9/5+32:t==='Kelvin'?c+273.15:c}
+ else{if(v<0){o.textContent='Enter 0 or more';return}r=v*UNITS[type][f]/UNITS[type][t]}
+ o.textContent=Number(r.toPrecision(10)).toLocaleString('en-US',{maximumSignificantDigits:10})+' '+t}
+$('unType').innerHTML=unOpts(Object.keys(UNITS));$('unType').onchange=unSet;$('unVal').oninput=$('unFrom').onchange=$('unTo').onchange=unCalc;
+$('unSwap').onclick=function(){var a=$('unFrom').value;$('unFrom').value=$('unTo').value;$('unTo').value=a;unCalc()};
+unSet();
 
 $('year').textContent=new Date().getFullYear();
 renderGrid('');window.addEventListener('hashchange',route);route();

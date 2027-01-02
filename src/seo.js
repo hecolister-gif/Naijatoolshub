@@ -50,4 +50,7 @@ exports.tools=[
 [['Are my photos uploaded?','No. The PDF is made on your device.'],['Can I change the order?','Pages follow the order the photos are passed by your phone. Check the list, and choose them again if needed.']]],
 ['meeting-planner','meet','Time Zone Meeting Planner','Pick a meeting time and see it in cities around the world, with daylight saving handled.',
 ['Choose your city and the meeting time, then add the cities of the other people. Each local time is shown with its date.','Times outside 8am to 6pm are marked so you can pick a fairer slot. Copy the list and send it with your invitation.'],
-[['Is daylight saving included?','Yes. It uses the time zone rules built into your browser.'],['My city is missing.','Choose a listed city in the same time zone.']]]];
+[['Is daylight saving included?','Yes. It uses the time zone rules built into your browser.'],['My city is missing.','Choose a listed city in the same time zone.']]],
+['unit-converter','units','Unit Converter','Convert length, weight, temperature, area, volume, speed and data sizes.',
+['Choose what you are converting, type a value and pick the two units. The answer updates as you type.','Use the swap button to convert in the other direction.'],
+[['Which gallon is used?','Both US and UK gallons are listed, because they are different sizes.'],['How big is a GB here?','1 GB is 1,000 MB. Some devices count 1,024 instead.']]]];
