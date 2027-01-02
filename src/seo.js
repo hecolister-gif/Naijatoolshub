@@ -44,4 +44,7 @@ exports.tools=[
 [['Why can Eid differ from this date?','Islamic months are confirmed by sighting the new moon, which calculation cannot guarantee. Follow your recognised Islamic authority.'],['When does an Islamic date begin?','At sunset on the evening before the Gregorian date shown.']]],
 ['keyword-trends','trends','Keyword Trend Research','Compare keywords on Google Trends by country and period, with simple SEO tips for your content.',
 ['Enter up to five keywords and choose a country and period. Google Trends opens with your comparison ready.','SEO tips: pick words people really type, answer one question clearly on each page, put the main phrase in the title and first paragraph, and update pages that become outdated.'],
-[['Does Trends show the number of searches?','No. It shows relative interest on a scale of 0 to 100.'],['Is this tool made by Google?','No. It only builds a link to Google Trends.']]]];
+[['Does Trends show the number of searches?','No. It shows relative interest on a scale of 0 to 100.'],['Is this tool made by Google?','No. It only builds a link to Google Trends.']]],
+['images-to-pdf','pdf','Images to PDF','Combine JPG or PNG photos into one PDF for free, without uploading them.',
+['Choose your photos, wait for the PDF to be made and download it. Each photo gets its own A4 page.','It is handy for sending assignments, receipts and documents as a single file.'],
+[['Are my photos uploaded?','No. The PDF is made on your device.'],['Can I change the order?','Pages follow the order the photos are passed by your phone. Check the list, and choose them again if needed.']]]];
