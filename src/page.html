@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <style>/*CSS*/html.in-tool #hero{display:none}</style>
-<script>if(window.PAGE||/^#\/(currency|age|words|qr|image|tags|loan|bmi|password|business|cgpa|invoice|outline|hijri|trends|pdf)$/.test(location.hash))document.documentElement.className='in-tool'</script>
+<script>if(window.PAGE||/^#\/(currency|age|words|qr|image|tags|loan|bmi|password|business|cgpa|invoice|outline|hijri|trends|pdf|meet)$/.test(location.hash))document.documentElement.className='in-tool'</script>
 </head>
 <body>
 <header class="sticky top-0 z-40 border-b border-black/5 bg-white/95 backdrop-blur">
@@ -219,6 +219,14 @@
    <p id="pdfMsg" class="note" role="status">Your photos stay on your device. Pages follow the order your phone gives them.</p>
    <ol id="pdfList" class="mt-3 space-y-2"></ol>
    <a id="pdfDl" class="btn mt-4 hidden w-full" download="images.pdf">⬇ Download PDF</a>
+  </section>
+
+  <section id="t-meet" class="tool panel hidden">
+   <label class="label" for="mtFrom">Your city</label><select id="mtFrom" class="field"></select>
+   <label class="label mt-4" for="mtWhen">Meeting date and time there</label><input id="mtWhen" type="datetime-local" class="field">
+   <label class="label mt-4" for="mtAdd">Add another city</label><select id="mtAdd" class="field"></select>
+   <ul id="mtOut" class="mt-5 space-y-2" aria-live="polite"></ul>
+   <button id="mtCopy" class="btn-soft mt-4 w-full">Copy times</button>
   </section>
 
   <div id="guide" class="panel mt-4 hidden">__GUIDE__</div>

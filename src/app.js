@@ -17,8 +17,9 @@ var TOOLS=[
 ['outline','📝','Article Outline Maker','Headings and writing prompts for your topic.','article generator blog writer essay content'],
 ['hijri','🌙','Islamic Calendar Calculator','Convert Hijri dates and see coming Islamic dates.','hijri muslim ramadan eid arafah muharram date converter'],
 ['trends','📈','Keyword Trend Research','Compare search interest on Google Trends.','google trends seo keyword blog research'],
-['pdf','📄','Images to PDF','Turn photos into one PDF on your own device.','jpg png picture convert document scan']];
-var SLUG={currency:'currency-converter',age:'age-calculator',words:'word-counter',qr:'qr-code-generator',image:'image-compressor',tags:'hashtag-generator',loan:'loan-calculator',bmi:'bmi-calculator',password:'password-generator',business:'import-price-calculator',cgpa:'cgpa-calculator',invoice:'invoice-maker',outline:'article-outline-maker',hijri:'islamic-calendar',trends:'keyword-trends',pdf:'images-to-pdf'};
+['pdf','📄','Images to PDF','Turn photos into one PDF on your own device.','jpg png picture convert document scan'],
+['meet','🌍','Time Zone Meeting Planner','See your meeting time in other cities.','timezone world clock call international']];
+var SLUG={currency:'currency-converter',age:'age-calculator',words:'word-counter',qr:'qr-code-generator',image:'image-compressor',tags:'hashtag-generator',loan:'loan-calculator',bmi:'bmi-calculator',password:'password-generator',business:'import-price-calculator',cgpa:'cgpa-calculator',invoice:'invoice-maker',outline:'article-outline-maker',hijri:'islamic-calendar',trends:'keyword-trends',pdf:'images-to-pdf',meet:'meeting-planner'};
 var num=function(v){var s=String(v).replace(/[,\s$%]/g,'');return /^(\d+\.?\d*|\.\d+)$/.test(s)?parseFloat(s):NaN};
 var money=function(n,c){return (c?c+' ':'')+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})};
 var stat=function(v,l){return '<div class="stat"><b>'+v+'</b><span>'+l+'</span></div>'};
@@ -316,6 +317,33 @@ $('pdfFiles').onchange=function(){var files=Array.prototype.slice.call(this.file
  files.reduce(function(p,f){return p.then(function(){if(job!==pdfJob)return;return loadJpeg(f).then(function(m){imgs.push(m);var li=document.createElement('li');li.className='rounded-xl bg-paper p-3 text-sm';li.textContent=imgs.length+'. '+f.name;$('pdfList').appendChild(li)})})},Promise.resolve()).then(function(){
   if(job!==pdfJob)return;var blob=makePdf(imgs);if(pdfUrl)URL.revokeObjectURL(pdfUrl);pdfUrl=URL.createObjectURL(blob);dl.href=pdfUrl;dl.classList.remove('hidden');
   msg.textContent=imgs.length+(imgs.length===1?' page':' pages')+' ready · '+(blob.size/1048576).toFixed(2)+' MB'},function(){if(job===pdfJob)msg.textContent='One file could not be opened. Choose JPG or PNG photos.'})};
+
+/* meeting planner */
+var CITIES=[['Lagos','Africa/Lagos'],['Accra','Africa/Accra'],['Nairobi','Africa/Nairobi'],['Johannesburg','Africa/Johannesburg'],['Cairo','Africa/Cairo'],['London','Europe/London'],['Paris','Europe/Paris'],['Berlin','Europe/Berlin'],['Istanbul','Europe/Istanbul'],['Riyadh','Asia/Riyadh'],['Dubai','Asia/Dubai'],['Karachi','Asia/Karachi'],['India (Delhi, Mumbai)','Asia/Kolkata'],['Dhaka','Asia/Dhaka'],['Singapore','Asia/Singapore'],['China (Beijing)','Asia/Shanghai'],['Tokyo','Asia/Tokyo'],['Sydney','Australia/Sydney'],['New York','America/New_York'],['Chicago','America/Chicago'],['Los Angeles','America/Los_Angeles'],['Toronto','America/Toronto'],['Sao Paulo','America/Sao_Paulo']];
+var mtExtra=[5,18],mtText='';
+function wall(ms,tz){var o={};new Intl.DateTimeFormat('en-US',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric'}).formatToParts(new Date(ms)).forEach(function(p){o[p.type]=parseInt(p.value,10)});return Date.UTC(o.year,o.month-1,o.day,o.hour%24,o.minute)}
+function toUtc(local,tz){var t=local-(wall(local,tz)-local);return local-(wall(t,tz)-t)}
+function meet(){var v=$('mtWhen').value,local=v?Date.parse(v+':00Z'):NaN,from=+$('mtFrom').value,out=$('mtOut');mtText='';
+ if(isNaN(local)){out.innerHTML='<li class="note">Pick a date and time.</li>';return}
+ var tz=CITIES[from][1],utc=toUtc(local,tz),lines=[],html='';
+ if(wall(utc,tz)!==local){out.innerHTML='<li class="note">That time is skipped there because the clocks change. Pick another time.</li>';return}
+ [from].concat(mtExtra.filter(function(i){return i!==from})).forEach(function(i,n){var w=new Date(wall(utc,CITIES[i][1])),h=w.getUTCHours(),
+  s=w.toLocaleString('en-GB',{timeZone:'UTC',weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit',hour12:true});
+  lines.push(CITIES[i][0]+': '+s);
+  html+='<li class="flex items-center justify-between gap-3 rounded-xl bg-paper p-3 text-sm"><span><b>'+CITIES[i][0]+'</b><br>'+s+(h<8||h>=18?' · outside 8am to 6pm':'')+'</span>'+(n?'<button class="btn-soft shrink-0" data-rm="'+i+'" aria-label="Remove '+CITIES[i][0]+'">✕</button>':'')+'</li>'});
+ mtText=lines.join('\n');out.innerHTML=html}
+(function(){var opts=CITIES.map(function(c,i){return '<option value="'+i+'">'+c[0]+'</option>'}).join('');
+ $('mtFrom').innerHTML=opts;$('mtAdd').innerHTML='<option value="">Choose a city…</option>'+opts;
+ var n=new Date(Date.now()+36e5),z=function(x){return ('0'+x).slice(-2)};
+ var mine='';try{mine=Intl.DateTimeFormat().resolvedOptions().timeZone}catch(e){}
+ CITIES.forEach(function(c,i){if(c[1]===mine)$('mtFrom').value=i});
+ var w=new Date(wall(n.getTime(),CITIES[+$('mtFrom').value][1]));
+ $('mtWhen').value=w.getUTCFullYear()+'-'+z(w.getUTCMonth()+1)+'-'+z(w.getUTCDate())+'T'+z(w.getUTCHours())+':00'})();
+$('mtFrom').onchange=$('mtWhen').oninput=meet;
+$('mtAdd').onchange=function(){if(this.value!==''&&mtExtra.indexOf(+this.value)<0)mtExtra.push(+this.value);this.value='';meet()};
+$('mtOut').onclick=function(e){var b=e.target.closest('[data-rm]');if(!b)return;mtExtra=mtExtra.filter(function(i){return i!==+b.dataset.rm});meet()};
+$('mtCopy').onclick=function(){copy(mtText)};
+meet();
 
 $('year').textContent=new Date().getFullYear();
 renderGrid('');window.addEventListener('hashchange',route);route();
