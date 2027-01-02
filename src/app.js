@@ -16,8 +16,9 @@ var TOOLS=[
 ['invoice','🧾','Invoice and Receipt Maker','Make a receipt or invoice and send it on WhatsApp.','bill sales trader shop business'],
 ['outline','📝','Article Outline Maker','Headings and writing prompts for your topic.','article generator blog writer essay content'],
 ['hijri','🌙','Islamic Calendar Calculator','Convert Hijri dates and see coming Islamic dates.','hijri muslim ramadan eid arafah muharram date converter'],
-['trends','📈','Keyword Trend Research','Compare search interest on Google Trends.','google trends seo keyword blog research']];
-var SLUG={currency:'currency-converter',age:'age-calculator',words:'word-counter',qr:'qr-code-generator',image:'image-compressor',tags:'hashtag-generator',loan:'loan-calculator',bmi:'bmi-calculator',password:'password-generator',business:'import-price-calculator',cgpa:'cgpa-calculator',invoice:'invoice-maker',outline:'article-outline-maker',hijri:'islamic-calendar',trends:'keyword-trends'};
+['trends','📈','Keyword Trend Research','Compare search interest on Google Trends.','google trends seo keyword blog research'],
+['pdf','📄','Images to PDF','Turn photos into one PDF on your own device.','jpg png picture convert document scan']];
+var SLUG={currency:'currency-converter',age:'age-calculator',words:'word-counter',qr:'qr-code-generator',image:'image-compressor',tags:'hashtag-generator',loan:'loan-calculator',bmi:'bmi-calculator',password:'password-generator',business:'import-price-calculator',cgpa:'cgpa-calculator',invoice:'invoice-maker',outline:'article-outline-maker',hijri:'islamic-calendar',trends:'keyword-trends',pdf:'images-to-pdf'};
 var num=function(v){var s=String(v).replace(/[,\s$%]/g,'');return /^(\d+\.?\d*|\.\d+)$/.test(s)?parseFloat(s):NaN};
 var money=function(n,c){return (c?c+' ':'')+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})};
 var stat=function(v,l){return '<div class="stat"><b>'+v+'</b><span>'+l+'</span></div>'};
@@ -285,6 +286,36 @@ $('trForm').onsubmit=function(e){e.preventDefault();var q=$('trQ').value.split('
  if(!q.length||q.length>5)return void($('trMsg').textContent='Enter 1 to 5 keywords, separated by commas.');
  var u='https://trends.google.com/trends/explore?date='+encodeURIComponent($('trTime').value)+($('trGeo').value?'&geo='+$('trGeo').value:'')+'&q='+q.map(encodeURIComponent).join(',');
  $('trMsg').textContent="Opening Google's website in a new tab.";window.open(u,'_blank','noopener')};
+
+/* images to pdf */
+var pdfJob=0,pdfUrl=null;
+function loadJpeg(file){return new Promise(function(ok,no){var u=URL.createObjectURL(file),im=new Image();
+ im.onload=function(){URL.revokeObjectURL(u);var s=Math.min(1,2000/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas'),x=c.getContext('2d');
+  c.width=Math.max(1,Math.round(im.naturalWidth*s));c.height=Math.max(1,Math.round(im.naturalHeight*s));x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+  var bin=atob(c.toDataURL('image/jpeg',0.85).split(',')[1]),b=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)b[i]=bin.charCodeAt(i);ok({w:c.width,h:c.height,data:b})};
+ im.onerror=function(){URL.revokeObjectURL(u);no()};im.src=u})}
+function makePdf(imgs){var parts=[],len=0,off=[];
+ function put(p){parts.push(p);len+=p.length}
+ function obj(n,body,stream){off[n]=len;put(n+' 0 obj\n'+body+'\n');if(stream){put('stream\n');put(stream);put('\nendstream\n')}put('endobj\n')}
+ put('%PDF-1.4\n');obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
+ obj(2,'<< /Type /Pages /Count '+imgs.length+' /Kids ['+imgs.map(function(_,i){return (3+i*3)+' 0 R'}).join(' ')+'] >>');
+ imgs.forEach(function(m,i){var n=3+i*3,wide=m.w>m.h,W=wide?842:595,H=wide?595:842,s=Math.min((W-40)/m.w,(H-40)/m.h),w=(m.w*s).toFixed(2),h=(m.h*s).toFixed(2),
+  draw='q '+w+' 0 0 '+h+' '+((W-m.w*s)/2).toFixed(2)+' '+((H-m.h*s)/2).toFixed(2)+' cm /I Do Q';
+  obj(n,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+W+' '+H+'] /Resources << /XObject << /I '+(n+2)+' 0 R >> >> /Contents '+(n+1)+' 0 R >>');
+  obj(n+1,'<< /Length '+draw.length+' >>',draw);
+  obj(n+2,'<< /Type /XObject /Subtype /Image /Width '+m.w+' /Height '+m.h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+m.data.length+' >>',m.data)});
+ var start=len,count=3+imgs.length*3;put('xref\n0 '+count+'\n0000000000 65535 f \n');
+ for(var n=1;n<count;n++)put(('000000000'+off[n]).slice(-10)+' 00000 n \n');
+ put('trailer\n<< /Size '+count+' /Root 1 0 R >>\nstartxref\n'+start+'\n%%EOF');
+ return new Blob(parts,{type:'application/pdf'})}
+$('pdfFiles').onchange=function(){var files=Array.prototype.slice.call(this.files),job=++pdfJob,msg=$('pdfMsg'),dl=$('pdfDl'),imgs=[];
+ dl.classList.add('hidden');$('pdfList').innerHTML='';
+ if(!files.length)return void(msg.textContent='Choose at least one photo.');
+ if(files.length>20)return void(msg.textContent='Choose 20 photos or fewer.');
+ msg.textContent='Making your PDF…';
+ files.reduce(function(p,f){return p.then(function(){if(job!==pdfJob)return;return loadJpeg(f).then(function(m){imgs.push(m);var li=document.createElement('li');li.className='rounded-xl bg-paper p-3 text-sm';li.textContent=imgs.length+'. '+f.name;$('pdfList').appendChild(li)})})},Promise.resolve()).then(function(){
+  if(job!==pdfJob)return;var blob=makePdf(imgs);if(pdfUrl)URL.revokeObjectURL(pdfUrl);pdfUrl=URL.createObjectURL(blob);dl.href=pdfUrl;dl.classList.remove('hidden');
+  msg.textContent=imgs.length+(imgs.length===1?' page':' pages')+' ready · '+(blob.size/1048576).toFixed(2)+' MB'},function(){if(job===pdfJob)msg.textContent='One file could not be opened. Choose JPG or PNG photos.'})};
 
 $('year').textContent=new Date().getFullYear();
 renderGrid('');window.addEventListener('hashchange',route);route();
