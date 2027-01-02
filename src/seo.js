@@ -47,4 +47,7 @@ exports.tools=[
 [['Does Trends show the number of searches?','No. It shows relative interest on a scale of 0 to 100.'],['Is this tool made by Google?','No. It only builds a link to Google Trends.']]],
 ['images-to-pdf','pdf','Images to PDF','Combine JPG or PNG photos into one PDF for free, without uploading them.',
 ['Choose your photos, wait for the PDF to be made and download it. Each photo gets its own A4 page.','It is handy for sending assignments, receipts and documents as a single file.'],
-[['Are my photos uploaded?','No. The PDF is made on your device.'],['Can I change the order?','Pages follow the order the photos are passed by your phone. Check the list, and choose them again if needed.']]]];
+[['Are my photos uploaded?','No. The PDF is made on your device.'],['Can I change the order?','Pages follow the order the photos are passed by your phone. Check the list, and choose them again if needed.']]],
+['meeting-planner','meet','Time Zone Meeting Planner','Pick a meeting time and see it in cities around the world, with daylight saving handled.',
+['Choose your city and the meeting time, then add the cities of the other people. Each local time is shown with its date.','Times outside 8am to 6pm are marked so you can pick a fairer slot. Copy the list and send it with your invitation.'],
+[['Is daylight saving included?','Yes. It uses the time zone rules built into your browser.'],['My city is missing.','Choose a listed city in the same time zone.']]]];
