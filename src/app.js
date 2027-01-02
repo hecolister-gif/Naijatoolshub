@@ -14,8 +14,9 @@ var TOOLS=[
 ['business','🏦','Importer Price Calculator','Selling price in your currency.','profit seller import business'],
 ['cgpa','🎓','CGPA Calculator','Your GPA and CGPA on the 5-point scale.','gpa grade student university polytechnic result'],
 ['invoice','🧾','Invoice and Receipt Maker','Make a receipt or invoice and send it on WhatsApp.','bill sales trader shop business'],
-['outline','📝','Article Outline Maker','Headings and writing prompts for your topic.','article generator blog writer essay content']];
-var SLUG={currency:'currency-converter',age:'age-calculator',words:'word-counter',qr:'qr-code-generator',image:'image-compressor',tags:'hashtag-generator',loan:'loan-calculator',bmi:'bmi-calculator',password:'password-generator',business:'import-price-calculator',cgpa:'cgpa-calculator',invoice:'invoice-maker',outline:'article-outline-maker'};
+['outline','📝','Article Outline Maker','Headings and writing prompts for your topic.','article generator blog writer essay content'],
+['hijri','🌙','Islamic Calendar Calculator','Convert Hijri dates and see coming Islamic dates.','hijri muslim ramadan eid arafah muharram date converter']];
+var SLUG={currency:'currency-converter',age:'age-calculator',words:'word-counter',qr:'qr-code-generator',image:'image-compressor',tags:'hashtag-generator',loan:'loan-calculator',bmi:'bmi-calculator',password:'password-generator',business:'import-price-calculator',cgpa:'cgpa-calculator',invoice:'invoice-maker',outline:'article-outline-maker',hijri:'islamic-calendar'};
 var num=function(v){var s=String(v).replace(/[,\s$%]/g,'');return /^(\d+\.?\d*|\.\d+)$/.test(s)?parseFloat(s):NaN};
 var money=function(n,c){return (c?c+' ':'')+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})};
 var stat=function(v,l){return '<div class="stat"><b>'+v+'</b><span>'+l+'</span></div>'};
@@ -255,6 +256,28 @@ $('outForm').onsubmit=function(e){e.preventDefault();var t=$('outTopic').value.t
   outText=title.charAt(0).toUpperCase()+title.slice(1)+'\n\n'+o.slice(1).map(function(s){return s[0]+'\n- '+s[1]}).join('\n\n')}
  $('outMsg').textContent=t?'':'Type a topic first.';$('outOut').textContent=outText;$('outOut').classList.toggle('hidden',!t)};
 $('outCopy').onclick=function(){copy(outText)};
+
+/* islamic calendar */
+var HM=['Muharram','Safar','Rabi al-Awwal','Rabi al-Thani','Jumada al-Ula','Jumada al-Akhirah','Rajab',"Sha'ban",'Ramadan','Shawwal',"Dhul Qa'dah",'Dhul Hijjah'];
+var hFmt=null;try{hFmt=new Intl.DateTimeFormat('en-US-u-ca-islamic-umalqura-nu-latn',{timeZone:'UTC',day:'numeric',month:'numeric',year:'numeric'});if(hFmt.resolvedOptions().calendar!=='islamic-umalqura')hFmt=null}catch(e){}
+var DAY=864e5;
+function toH(ms){var o={};hFmt.formatToParts(new Date(ms+Number($('hAdj').value)*DAY)).forEach(function(p){o[p.type]=parseInt(p.value,10)});return {d:o.day,m:o.month,y:o.year||o.relatedYear}}
+function fromH(y,m,d){var est=Date.UTC(622,6,19)+Math.round((y-1)*354.367+(m-1)*29.53+d-1)*DAY;for(var i=-10;i<=10;i++){var h=toH(est+i*DAY);if(h.y===y&&h.m===m&&h.d===d)return est+i*DAY}return null}
+var hName=function(h){return h.d+' '+HM[h.m-1]+' '+h.y+' AH'};
+var gName=function(ms){return new Date(ms).toLocaleDateString('en-GB',{timeZone:'UTC',weekday:'long',day:'numeric',month:'long',year:'numeric'})};
+function gConv(){var v=$('gDate').value,ms=v?Date.parse(v+'T00:00:00Z'):NaN;
+ $('gOut').textContent=!v?'Pick a date.':ms>=Date.UTC(1940,0,1)&&ms<=Date.UTC(2076,11,31)?gName(ms)+' = '+hName(toH(ms)):'Pick a date from 1940 to 2076.'}
+function hConv(){var d=num($('hD').value),y=num($('hY').value),m=+$('hM').value,o=$('hOut');
+ if(!$('hD').value.trim()||!$('hY').value.trim())return void(o.textContent='Enter a Hijri day and year.');
+ if(!(d>=1&&d<=30&&d%1===0&&y>=1360&&y<=1499&&y%1===0))return void(o.textContent='Enter a day from 1 to 30 and a year from 1360 to 1499.');
+ var ms=fromH(y,m,d);o.textContent=ms===null?'That month has no day '+d+' in this calendar.':hName({d:d,m:m,y:y})+' = '+gName(ms)}
+function hRender(){var t=today().getTime(),h=toH(t);$('hToday').textContent=hName(h);
+ var list=[['Islamic New Year',1,1],['Ashura',1,10],['Ramadan begins',9,1],['Eid al-Fitr',10,1],['Day of Arafah',12,9],['Eid al-Adha',12,10]].map(function(e){var ms=fromH(h.y,e[1],e[2]);if(ms<t)ms=fromH(h.y+1,e[1],e[2]);return [e[0],ms]}).sort(function(a,b){return a[1]-b[1]});
+ $('hEvents').innerHTML=list.map(function(e){var n=Math.round((e[1]-t)/DAY);return '<li class="rounded-xl bg-paper p-3 text-sm"><b>'+e[0]+'</b><br>'+gName(e[1])+' · '+(n===0?'today':'in '+n+(n===1?' day':' days'))+'</li>'}).join('');gConv();hConv()}
+if(hFmt){$('hM').innerHTML=HM.map(function(n,i){return '<option value="'+(i+1)+'">'+n+'</option>'}).join('');
+ var now=today();$('gDate').value=now.toISOString().slice(0,10);
+ $('hAdj').onchange=hRender;$('gDate').oninput=gConv;$('hD').oninput=$('hY').oninput=$('hM').onchange=hConv;hRender();
+}else $('t-hijri').innerHTML=hint('This browser cannot show the Islamic calendar. Please update it or try Chrome.');
 
 $('year').textContent=new Date().getFullYear();
 renderGrid('');window.addEventListener('hashchange',route);route();

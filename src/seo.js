@@ -38,4 +38,7 @@ exports.tools=[
 [['Are my records saved?','No. Keep a copy of each one you send, because closing the page clears it.'],['Is this a tax invoice?','No. It is a simple sales record. Ask an accountant if you need a formal tax invoice.']]],
 ['article-outline-maker','outline','Article Outline Maker','Get a title, headings and writing prompts for your blog post or article.',
 ['Enter your topic and choose the type of article. You get a title with headings to follow.','Write your own points under each heading and check facts before you publish.'],
-[['Does it write the full article?','No. It gives a template outline with prompts, and you do the writing.'],['Is my topic uploaded?','No. The outline is made on your device.']]]];
+[['Does it write the full article?','No. It gives a template outline with prompts, and you do the writing.'],['Is my topic uploaded?','No. The outline is made on your device.']]],
+['islamic-calendar','hijri','Islamic Calendar Calculator','Convert between Gregorian and Hijri dates and see when Ramadan and the Eids are expected.',
+['See today in the Hijri calendar, convert a date in either direction and check the days left to coming Islamic dates.','The calculation uses the Umm al-Qura calendar of Saudi Arabia. Use the moon sighting setting if your month began on a different day.'],
+[['Why can Eid differ from this date?','Islamic months are confirmed by sighting the new moon, which calculation cannot guarantee. Follow your recognised Islamic authority.'],['When does an Islamic date begin?','At sunset on the evening before the Gregorian date shown.']]]];
