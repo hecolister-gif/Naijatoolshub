@@ -7,14 +7,29 @@ const links=base=>'<nav aria-label="Footer" class="mx-auto grid max-w-6xl gap-4 
 const tpl=fs.readFileSync('src/page.html','utf8');
 const {minify}=require('html-minifier-terser');fs.mkdirSync('dist',{recursive:true});
 const out=async(dir,h)=>{const min=await minify(h,{collapseWhitespace:true,conservativeCollapse:true,removeComments:true,minifyCSS:true,minifyJS:true});fs.mkdirSync('dist/'+dir,{recursive:true});fs.writeFileSync('dist/'+dir+'index.html','<!-- (c) 2026 ToolsHub. All rights reserved. -->\n'+min)};
-function app(dir,title,desc,guide,extra){let h=tpl;const put=(k,v)=>h=h.split(k).join(v);
- if(dir){h=h.replace(/<title>.*?<\/title>/,()=>`<title>${title} | ToolsHub</title>`).replace(/(name="description" content=")[^"]*/,(m,a)=>a+desc).replace(/(og:title" content=")[^"]*/,(m,a)=>a+title+' | ToolsHub').replace(/(og:description" content=")[^"]*/,(m,a)=>a+desc).replace('<meta charset="utf-8">','<meta charset="utf-8">\n<base href="../">')}
+const appJs=fs.readFileSync('src/app.js','utf8');
+// Put the tool's own heading and panel in the HTML itself, so it does not depend on JavaScript.
+function prerender(h,id,desc){
+ const m=appJs.match(new RegExp("\\['"+id+"','([^']*)','([^']*)','([^']*)'"));if(!m)throw new Error('No tool '+id);
+ const sub=(a,b)=>{if(!h.includes(a))throw new Error('Missing in page.html: '+a);h=h.replace(a,()=>b)};
+ sub('<div id="home">','<div id="home" class="hidden">');
+ sub('<div id="toolView" class="mx-auto hidden ','<div id="toolView" class="mx-auto ');
+ sub(`<section id="t-${id}" class="tool panel hidden">`,`<section id="t-${id}" class="tool panel">`);
+ sub('<div id="guide" class="panel mt-4 hidden">','<div id="guide" class="panel mt-4">');
+ sub('shadow-card"></div><div><h1',`shadow-card">${m[1]}</div><div><h1`);
+ sub('sm:text-3xl"></h1><p id="tDesc" class="text-sm text-gray-600"></p>',`sm:text-3xl">${m[2]}</h1><p id="tDesc" class="text-sm text-gray-600">${m[3]}</p>`);
+ h=h.replace(/<h1 (class="mx-auto mt-5[^>]*)>([\s\S]*?)<\/h1>/,'<p $1>$2</p>').replace(/<h1 (class="text-3xl[^>]*)>(About ToolsHub)<\/h1>/,'<h2 $1>$2</h2>');
+ return h}
+function app(dir,title,desc,guide,extra,id){let h=tpl;const put=(k,v)=>h=h.split(k).join(v);
+ if(dir){h=prerender(h,id,desc);h=h.replace(/<title>.*?<\/title>/,()=>`<title>Free ${title} Online | ToolsHub</title>`).replace(/(name="description" content=")[^"]*/,(m,a)=>a+desc).replace(/(og:title" content=")[^"]*/,(m,a)=>a+title+' | ToolsHub').replace(/(og:description" content=")[^"]*/,(m,a)=>a+desc).replace('<meta charset="utf-8">','<meta charset="utf-8">\n<base href="../">')}
  put('__CANON__',SITE+dir);put('__GUIDE__',guide);put('__LINKS__',links(''));
  h=h.replace('<style>',()=>extra+'<style>').replace('/*CSS*/',()=>css).replace('/*APP*/',()=>fs.readFileSync('src/app.js','utf8'));out(dir,h)}
 app('','','','','');
-for(const [slug,id,title,desc,paras,qa] of tools){
+for(const [i,[slug,id,title,desc,paras,qa]] of tools.entries()){
  const g=`<h2 class="text-xl font-extrabold">How the ${title} works</h2>`+paras.map(p=>`<p class="mt-3 leading-relaxed text-gray-700">${p}</p>`).join('')+'<h2 class="mt-6 text-xl font-extrabold">Questions</h2>'+qa.map(q=>`<h3 class="mt-4 font-bold">${q[0]}</h3><p class="mt-1 text-gray-700">${q[1]}</p>`).join('');
- app(slug+'/',title,desc,g,`<script>window.PAGE='${id}'</script>\n`)}
+ const more='<h2 class="mt-6 text-xl font-extrabold">More free tools</h2><ul class="mt-3 space-y-2">'+[1,2,3,4].map(n=>tools[(i+n)%tools.length]).map(t=>`<li><a class="text-naija-dark underline" href="${t[0]}/">${t[2]}</a></li>`).join('')+'</ul>';
+ const ld=JSON.stringify({'@context':'https://schema.org','@type':'WebApplication',name:title,description:desc,url:SITE+slug+'/',applicationCategory:'UtilitiesApplication',operatingSystem:'Any',offers:{'@type':'Offer',price:'0',priceCurrency:'USD'}});
+ app(slug+'/',title,desc,g+more,`<script type="application/ld+json">${ld}</script>\n<script>window.PAGE='${id}'</script>\n`,id)}
 const h2=t=>`<h2 class="mt-6 font-bold">${t}</h2>`,p=t=>`<p class="mt-2 leading-relaxed text-gray-700">${t}</p>`,a=(u,t)=>`<a class="underline" href="${u}" rel="noopener">${t}</a>`;
 const issues=a('https://github.com/hecolister-gif/Naijatoolshub/issues','our GitHub page');
 const text={
